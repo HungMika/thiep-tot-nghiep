@@ -140,7 +140,7 @@ export function DesignControls({ cardStyle, disabled, onChange, onReset }: Desig
                   </button>
                 )
               })}
-              <label className="relative flex h-10 min-w-[88px] cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-[#B9A38F] bg-white px-2 text-[#574332] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#9B6843]">
+              <label className="relative flex h-10 min-w-22 cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-[#B9A38F] bg-white px-2 text-[#574332] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#9B6843]">
                 <input
                   type="color"
                   value={cardStyle.colors[role.id]}
@@ -259,7 +259,7 @@ function FontDropdown({ label, value, disabled, onChange }: FontDropdownProps) {
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
-          className="max-h-64 w-[var(--radix-dropdown-menu-trigger-width)] max-w-[calc(100vw-2rem)] overflow-x-hidden overflow-y-auto rounded-xl border border-[#E8D9C7] bg-[#FFFCF8] p-1.5 text-[#493528] shadow-xl"
+          className="max-h-64 w-(--radix-dropdown-menu-trigger-width) max-w-[calc(100vw-2rem)] overflow-x-hidden overflow-y-auto rounded-xl border border-[#E8D9C7] bg-[#FFFCF8] p-1.5 text-[#493528] shadow-xl"
         >
           <DropdownMenuRadioGroup
             value={value}
@@ -277,13 +277,13 @@ function FontDropdown({ label, value, disabled, onChange }: FontDropdownProps) {
               >
                 <span className={`${CARD_FONT_VARIABLE_CLASSES[font.id]} block min-w-0 flex-1 whitespace-normal`}>
                   <span
-                    className="block break-words text-sm font-semibold"
+                    className="block wrap-break-word text-sm font-semibold"
                     style={{ fontFamily: `var(${font.cssVar}), Georgia, serif` }}
                   >
                     {font.label}
                   </span>
                   <span
-                    className="block whitespace-normal break-words text-xs leading-5 text-[#765E4C]"
+                    className="block whitespace-normal wrap-break-word text-xs leading-5 text-[#765E4C]"
                     style={{ fontFamily: `var(${font.cssVar}), Georgia, serif` }}
                   >
                     {font.sample}

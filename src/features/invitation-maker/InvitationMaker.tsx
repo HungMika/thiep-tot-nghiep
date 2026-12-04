@@ -301,7 +301,7 @@ export default function InvitationMaker() {
 
   return (
     <main className="maker-shell">
-      <div className="mx-auto w-full max-w-[1440px] px-4 pb-12 pt-6 sm:px-7 sm:pt-9 lg:px-10">
+      <div className="mx-auto w-full max-w-360 px-4 pb-12 pt-6 sm:px-7 sm:pt-9 lg:px-10">
         <header className="mb-7 flex flex-col gap-5 border-b border-[#eadbca] pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#eedfcb] bg-white/70 px-3 py-1.5 text-xs font-semibold tracking-wide text-[#805D43]">
@@ -372,7 +372,7 @@ export default function InvitationMaker() {
                 </span>
               </div>
 
-              <div className="mx-auto w-full max-w-[420px] drop-shadow-[0_22px_35px_rgba(73,53,40,0.18)]">
+              <div className="mx-auto w-full max-w-105 drop-shadow-[0_22px_35px_rgba(73,53,40,0.18)]">
                 <InvitationTemplate
                   event={project.event}
                   recipient={selectedRecipient}
