@@ -107,7 +107,7 @@ export function BackgroundControls({
           <span className="font-semibold text-[#493528]">
             {isProcessing ? "Đang xử lý ảnh…" : "Tải ảnh lên hoặc kéo thả vào đây"}
           </span>
-          <span className="text-xs text-[#8B705C]">PNG, JPG hoặc WebP · Tối đa 15 MB</span>
+          <span className="text-xs text-[#8B705C]">PNG, JPG hoặc WebP</span>
         </button>
       )}
 
