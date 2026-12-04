@@ -12,14 +12,13 @@ const playfair = Playfair_Display({
 
 const beVietnam = Be_Vietnam_Pro({
   subsets: ["vietnamese"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-be-vietnam",
 })
 
 export const metadata: Metadata = {
-  title: "Thiệp Mời Tốt Nghiệp",
-  description:
-    "Thiệp mời lễ tốt nghiệp",
+  title: "Tạo thiệp mời tốt nghiệp",
+  description: "Tạo thiệp mời tốt nghiệp cá nhân hóa và tải ảnh PNG ngay trên trình duyệt.",
 }
 
 export default function RootLayout({
@@ -31,16 +30,7 @@ export default function RootLayout({
     <html lang="vi" className={`${playfair.variable} ${beVietnam.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         {children}
-        <Toaster
-          position="top-center"
-          toastOptions={{
-            classNames: {
-              success: "!bg-[#D4EDDA] !text-[#1D6B35] !border-[#A8D5B5]",
-              error: "!bg-[#FFE0DC] !text-[#8B2318] !border-[#F5B8B2]",
-              warning: "!bg-[#FFF3CD] !text-[#7A5A00] !border-[#F0D98A]",
-            },
-          }}
-        />
+        <Toaster position="top-center" richColors />
       </body>
     </html>
   )

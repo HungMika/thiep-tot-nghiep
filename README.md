@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Trình tạo thiệp mời tốt nghiệp
 
-## Getting Started
+Ứng dụng Next.js giúp tạo thiệp mời tốt nghiệp cá nhân hóa và tải ảnh PNG trực tiếp từ trình duyệt. Có thể thêm tối đa 10 người nhận trong một lượt, tải từng thiệp riêng hoặc tải các thiệp đã tạo dưới dạng ZIP.
 
-First, run the development server:
+## Bắt đầu
+
+Cần Node.js và pnpm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Lệnh phát triển
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm lint
+pnpm exec tsc --noEmit
+pnpm build
+```
 
-## Learn More
+## Cách ứng dụng hoạt động
 
-To learn more about Next.js, take a look at the following resources:
+- Nhập tên người tốt nghiệp, ngày tổ chức, cùng các thông tin tùy chọn như trường, địa điểm và liên kết Google Maps.
+- Ngày được nhập dưới dạng `YYYY-MM-DD` và hiển thị trên thiệp theo dạng `DD/MM/YYYY`; đây là nội dung tĩnh, không có giờ hoặc đếm ngược.
+- Có thể tải ảnh PNG, JPG/JPEG hoặc WebP tối đa 15 MB lên làm nền. Ảnh được đọc, xử lý và dùng để tạo thiệp ngay trên thiết bị; quy trình này không tải ảnh lên máy chủ.
+- Điều chỉnh vị trí và độ phóng đại ảnh, xem trước thiệp, rồi tạo tối đa 10 ảnh PNG. Nếu một ảnh bị lỗi, các ảnh tạo thành công vẫn có thể tải xuống.
+- Thiệp được dựng bằng cùng một mẫu DOM cho phần xem trước và xuất ảnh. Kích thước PNG được cấu hình là 1260 × 1890 px; ZIP được tạo trong trình duyệt.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Ứng dụng không yêu cầu tài khoản và không lưu dự án sau khi đóng hoặc tải lại trang.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Cấu trúc chính
 
-## Deploy on Vercel
+- `src/features/invitation-maker/domain/`: kiểu dữ liệu, định dạng, kiểm tra đầu vào và tên tệp.
+- `src/features/invitation-maker/templates/`: định nghĩa mẫu thiệp.
+- `src/features/invitation-maker/components/`: biểu mẫu, điều khiển ảnh nền, danh sách người nhận và mẫu DOM dùng chung.
+- `src/features/invitation-maker/lib/`: xử lý ảnh, dựng PNG và tạo ZIP ở phía trình duyệt.
+- `docs/GRADUATION_INVITATION_REBUILD_SPEC.md`: đặc tả sản phẩm và kiến trúc có hiệu lực.
+- `docs/legacy/`: tài liệu của ứng dụng cũ, được lưu làm tư liệu lịch sử.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Không có tích hợp Google Sheets, đăng nhập, cơ sở dữ liệu, API tải ảnh hay lưu trữ dự án phía máy chủ.

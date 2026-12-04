@@ -1,0 +1,114 @@
+import { Eye, Plus, Trash2, UsersRound } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import type { Recipient } from "../domain/types"
+import { MAX_RECIPIENTS } from "../domain/validation"
+
+type RecipientListEditorProps = {
+  recipients: Recipient[]
+  selectedRecipientId: string
+  errors: Record<string, string>
+  disabled: boolean
+  onAdd: () => void
+  onChange: (id: string, name: string) => void
+  onRemove: (id: string) => void
+  onPreview: (id: string) => void
+}
+
+export function RecipientListEditor({
+  recipients,
+  selectedRecipientId,
+  errors,
+  disabled,
+  onAdd,
+  onChange,
+  onRemove,
+  onPreview,
+}: RecipientListEditorProps) {
+  return (
+    <section className="maker-panel">
+      <div className="maker-section-heading">
+        <span className="maker-section-icon"><UsersRound size={18} /></span>
+        <div>
+          <p className="maker-eyebrow">BƯỚC 2 · CÁ NHÂN HÓA</p>
+          <h2>Người nhận thiệp</h2>
+        </div>
+        <span className="ml-auto rounded-full bg-[#F8EEE2] px-2.5 py-1 text-xs font-medium text-[#805D43]">
+          {recipients.length}/{MAX_RECIPIENTS}
+        </span>
+      </div>
+
+      <p className="-mt-2 mb-1 text-sm leading-6 text-[#806A58]">
+        Mỗi người nhận sẽ có một tấm thiệp riêng. Tên trùng nhau vẫn được tải thành các tệp khác nhau.
+      </p>
+
+      <div className="space-y-3">
+        {recipients.map((recipient, index) => {
+          const selected = selectedRecipientId === recipient.id
+          const error = errors[recipient.id]
+
+          return (
+            <div key={recipient.id} className={`rounded-2xl border p-3 ${selected ? "border-[#D8B58D] bg-[#FFFCF8]" : "border-[#F0E4D8] bg-white"}`}>
+              <div className="flex items-center gap-2">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F8EEE2] text-xs font-semibold text-[#805D43]">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <Input
+                  id={`recipient-${recipient.id}`}
+                  value={recipient.name}
+                  onChange={(event) => onChange(recipient.id, event.target.value)}
+                  placeholder="Nhập tên người nhận"
+                  autoComplete="off"
+                  maxLength={120}
+                  disabled={disabled}
+                  aria-label={`Tên người nhận ${index + 1}`}
+                  aria-invalid={Boolean(error)}
+                  className="maker-input min-w-0 flex-1"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="maker-icon-button"
+                  aria-label={selected ? "Đang xem trước người nhận này" : `Xem trước thiệp của ${recipient.name || `người nhận ${index + 1}`}`}
+                  aria-pressed={selected}
+                  title="Xem trước"
+                  onClick={() => onPreview(recipient.id)}
+                  disabled={disabled}
+                >
+                  <Eye size={16} />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="maker-icon-button maker-danger-button"
+                  aria-label={`Xóa người nhận ${index + 1}`}
+                  title="Xóa người nhận"
+                  onClick={() => onRemove(recipient.id)}
+                  disabled={disabled || recipients.length === 1}
+                >
+                  <Trash2 size={16} />
+                </Button>
+              </div>
+              {error && <p className="maker-error ml-9 mt-2" role="alert">{error}</p>}
+            </div>
+          )
+        })}
+      </div>
+
+      {errors.list && <p className="maker-error" role="alert">{errors.list}</p>}
+
+      <Button
+        type="button"
+        variant="outline"
+        className="maker-add-button mt-3 w-full"
+        onClick={onAdd}
+        disabled={disabled || recipients.length >= MAX_RECIPIENTS}
+      >
+        <Plus size={16} />
+        Thêm người nhận
+      </Button>
+    </section>
+  )
+}
