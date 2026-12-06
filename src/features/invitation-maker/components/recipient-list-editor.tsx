@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react"
 import { Eye, Plus, Trash2, UsersRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -27,6 +28,19 @@ export function RecipientListEditor({
   onRemove,
   onPreview,
 }: RecipientListEditorProps) {
+  const previousCount = useRef(recipients.length)
+
+  useEffect(() => {
+    const previous = previousCount.current
+    previousCount.current = recipients.length
+    if (recipients.length <= previous) return
+
+    const newest = recipients[recipients.length - 1]
+    if (!newest) return
+    const input = document.getElementById(`recipient-${newest.id}`)
+    if (input instanceof HTMLElement) input.focus()
+  }, [recipients])
+
   return (
     <section className="maker-panel">
       <div className="maker-section-heading">
@@ -71,7 +85,7 @@ export function RecipientListEditor({
                   type="button"
                   variant="outline"
                   size="icon"
-                  className="maker-icon-button"
+                  className="maker-icon-button cursor-pointer"
                   aria-label={selected ? "Đang xem trước người nhận này" : `Xem trước thiệp của ${recipient.name || `người nhận ${index + 1}`}`}
                   aria-pressed={selected}
                   title="Xem trước"
@@ -84,7 +98,7 @@ export function RecipientListEditor({
                   type="button"
                   variant="outline"
                   size="icon"
-                  className="maker-icon-button maker-danger-button"
+                  className="maker-icon-button maker-danger-button cursor-pointer"
                   aria-label={`Xóa người nhận ${index + 1}`}
                   title="Xóa người nhận"
                   onClick={() => onRemove(recipient.id)}
@@ -104,7 +118,7 @@ export function RecipientListEditor({
       <Button
         type="button"
         variant="outline"
-        className="maker-add-button mt-3 w-full"
+        className="maker-add-button mt-3 w-full cursor-pointer"
         onClick={onAdd}
         disabled={disabled || recipients.length >= MAX_RECIPIENTS}
       >

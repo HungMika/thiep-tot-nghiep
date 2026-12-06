@@ -7,7 +7,7 @@ import { CurveSplitRenderer } from "./curve-split-renderer"
 import { LandscapeSplitRenderer } from "./landscape-split-renderer"
 import { WarmGraduationRenderer } from "./warm-graduation-renderer"
 
-export const TEMPLATE_RENDERERS: Partial<Record<TemplateId, ComponentType<TemplateRendererProps>>> = {
+export const TEMPLATE_RENDERERS: Record<TemplateId, ComponentType<TemplateRendererProps>> = {
   "warm-graduation": WarmGraduationRenderer,
   "diagonal-split": DiagonalSplitRenderer,
   "landscape-split": LandscapeSplitRenderer,

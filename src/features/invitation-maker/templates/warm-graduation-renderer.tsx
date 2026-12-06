@@ -8,6 +8,8 @@ import { cardStyleToCssVars } from "../config/card-style"
 import { getCardFont } from "../config/card-fonts"
 import type { TemplateRendererProps } from "../domain/types"
 import { useMeasuredTextFit } from "../hooks/useMeasuredTextFit"
+import { TEMPLATE_DEFINITIONS } from "./definitions"
+import { readRangeOption } from "./options"
 import { WARM_GRADUATION_COPY } from "./copy"
 
 type WarmRendererStyle = CSSProperties & {
@@ -42,8 +44,8 @@ export function WarmGraduationRenderer({
   })
   const settings = photo?.settings
   const blur = Math.min(20, Math.max(0, settings?.blur ?? 0))
-  const seamSoftness = clampOption(options.seamSoftness, 30, 0, 100)
-  const photoShade = clampOption(options.photoShade, 35, 0, 80)
+  const seamSoftness = readRangeOption(TEMPLATE_DEFINITIONS["warm-graduation"], options, "seamSoftness")
+  const photoShade = readRangeOption(TEMPLATE_DEFINITIONS["warm-graduation"], options, "photoShade")
   const fontClasses = `${getCardFont(theme.titleFontId).nextFont.variable} ${getCardFont(theme.bodyFontId).nextFont.variable}`
   const rootStyle: WarmRendererStyle = {
     ...(exportMode
@@ -72,6 +74,7 @@ export function WarmGraduationRenderer({
       data-fit-ready={graduateFit.ready && recipientFit.ready ? "true" : "false"}
       data-title-font={theme.titleFontId}
       data-body-font={theme.bodyFontId}
+      data-export={exportMode ? "true" : undefined}
       style={rootStyle}
       aria-label={WARM_GRADUATION_COPY.previewLabel(recipientName)}
     >
@@ -145,10 +148,5 @@ export function WarmGraduationRenderer({
       </div>
     </article>
   )
-}
-
-function clampOption(value: number | string | undefined, fallback: number, min: number, max: number): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) return fallback
-  return Math.min(max, Math.max(min, value))
 }
 

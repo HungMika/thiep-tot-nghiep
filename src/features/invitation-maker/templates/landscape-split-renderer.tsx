@@ -9,6 +9,8 @@ import { getCardFont } from "../config/card-fonts"
 import type { TemplateRendererProps } from "../domain/types"
 import { landscapeGeometry } from "../domain/landscape-geometry"
 import { useMeasuredTextFit } from "../hooks/useMeasuredTextFit"
+import { TEMPLATE_DEFINITIONS } from "./definitions"
+import { readRangeOption } from "./options"
 import { LANDSCAPE_SPLIT_COPY } from "./copy"
 
 type LandscapeStyle = CSSProperties & {
@@ -25,9 +27,9 @@ export function LandscapeSplitRenderer({
   rootRef,
 }: TemplateRendererProps) {
   const { graduateName, recipientName, eventDate, schoolName, venue, contact } = content
-  const edgeSlant = clampOption(options.edgeSlant, 10, 0, 20)
-  const edgePosition = clampOption(options.edgePosition, 47, 35, 60)
-  const photoShade = clampOption(options.photoShade, 35, 0, 80)
+  const edgeSlant = readRangeOption(TEMPLATE_DEFINITIONS["landscape-split"], options, "edgeSlant")
+  const edgePosition = readRangeOption(TEMPLATE_DEFINITIONS["landscape-split"], options, "edgePosition")
+  const photoShade = readRangeOption(TEMPLATE_DEFINITIONS["landscape-split"], options, "photoShade")
   const geometry = landscapeGeometry({
     edgeSlantDeg: edgeSlant,
     edgePositionPercent: edgePosition,
@@ -58,7 +60,9 @@ export function LandscapeSplitRenderer({
     ...cardStyleToCssVars(theme),
     "--landscape-photo-shade": String(photoShade / 100),
   }
-  const photoClip = `polygon(0cqw 0cqw, ${toCqw(geometry.edgeTopX, size.width)} 0cqw, ${toCqw(geometry.edgeBottomX, size.width)} ${toCqw(size.height, size.width)}, 0cqw ${toCqw(size.height, size.width)})`
+  const photoClip = `polygon(${geometry.photoPolygon
+    .map((point) => `${toCqw(point.x, size.width)} ${toCqw(point.y, size.width)}`)
+    .join(", ")})`
 
   return (
     <article
@@ -68,24 +72,26 @@ export function LandscapeSplitRenderer({
       data-fit-ready={graduateFit.ready && recipientFit.ready ? "true" : "false"}
       data-title-font={theme.titleFontId}
       data-body-font={theme.bodyFontId}
+      data-export={exportMode ? "true" : undefined}
       style={rootStyle}
       aria-label={LANDSCAPE_SPLIT_COPY.previewLabel(recipientName)}
     >
-      {photo ? (
-        <img
-          src={photo.url}
-          alt=""
-          className="landscape-split-photo"
-          style={{
-            clipPath: photoClip,
-            objectPosition: `${photo.settings.positionX}% ${photo.settings.positionY}%`,
-            filter: `blur(${Math.max(0, Math.min(20, photo.settings.blur)) * 0.2}cqw)`,
-            transform: `scale(${photo.settings.zoom * (1 + Math.max(0, Math.min(20, photo.settings.blur)) / 100)})`,
-          }}
-        />
-      ) : (
-        <div className="landscape-split-photo-default" style={{ clipPath: photoClip }} aria-hidden="true" />
-      )}
+      <div className="landscape-split-photo-wrap" style={{ clipPath: photoClip }}>
+        {photo ? (
+          <img
+            src={photo.url}
+            alt=""
+            className="landscape-split-photo"
+            style={{
+              objectPosition: `${photo.settings.positionX}% ${photo.settings.positionY}%`,
+              filter: `blur(${Math.max(0, Math.min(20, photo.settings.blur)) * 0.2}cqw)`,
+              transform: `scale(${photo.settings.zoom * (1 + Math.max(0, Math.min(20, photo.settings.blur)) / 100)})`,
+            }}
+          />
+        ) : (
+          <div className="landscape-split-photo-default" aria-hidden="true" />
+        )}
+      </div>
       <div className="landscape-split-photo-shade" style={{ clipPath: photoClip }} aria-hidden="true" />
 
       <header
@@ -137,11 +143,6 @@ export function LandscapeSplitRenderer({
       </section>
     </article>
   )
-}
-
-function clampOption(value: number | string | undefined, fallback: number, min: number, max: number): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) return fallback
-  return Math.min(max, Math.max(min, value))
 }
 
 function toCqw(value: number, designWidth: number): string {

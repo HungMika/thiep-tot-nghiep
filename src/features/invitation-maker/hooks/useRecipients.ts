@@ -2,9 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { InvitationProject, Recipient } from "../domain/types"
-import { MAX_RECIPIENTS } from "../config/limits"
-
-const INITIAL_RECIPIENT_ID = "initial-recipient"
+import { INITIAL_RECIPIENT_ID, MAX_RECIPIENTS } from "../config/limits"
 
 type UseRecipientsOptions = {
   project: InvitationProject

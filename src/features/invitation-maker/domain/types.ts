@@ -39,6 +39,7 @@ export type TemplateOptionRange = {
   step: number
   default: number
   unit: string
+  maxFor?: (options: TemplateOptions, size: { width: number; height: number }) => number
 }
 
 export type TemplateOptionSelect = {
@@ -59,6 +60,7 @@ export type CardContrastPair = {
   foreground: CardColorRole
   background: CardColorRole
   label: string
+  minRatio: number
 }
 
 export type CardStyle = {
@@ -95,7 +97,7 @@ export type TemplateRendererProps = {
   options: TemplateOptions
   size: TemplateDefinition["size"]
   exportMode?: boolean
-  rootRef?: import("react").Ref<HTMLDivElement>
+  rootRef?: import("react").Ref<HTMLElement>
 }
 
 export type InvitationViewModel = {
@@ -124,6 +126,7 @@ export type GeneratedInvitation = {
   recipientId: string
   recipientName: string
   fileName: string
+  baseName: string
   blob: Blob
 }
 

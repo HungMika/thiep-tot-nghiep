@@ -19,7 +19,7 @@ export function Field({ htmlFor, label, children, required, optional, error, cla
         {optional && <span className="ml-1.5 text-xs font-normal text-[var(--maker-text-accent-soft)]">(không bắt buộc)</span>}
       </label>
       {children}
-      {error && <p className="maker-error" role="alert">{error}</p>}
+      {error && <p id={`${htmlFor}-error`} className="maker-error" role="alert">{error}</p>}
     </div>
   )
 }
@@ -52,6 +52,7 @@ export function RangeField({ label, value, min, max, step = 1, suffix = "", layo
             onChange={(event) => onChange(Number(event.target.value))}
             className="h-2 w-full cursor-pointer accent-[var(--maker-accent)] disabled:cursor-not-allowed"
             aria-label={label}
+            aria-valuetext={`${value}${suffix}`}
           />
         </span>
         <span className="text-right font-medium tabular-nums">{value}{suffix}</span>
@@ -72,6 +73,7 @@ export function RangeField({ label, value, min, max, step = 1, suffix = "", layo
         onChange={(event) => onChange(Number(event.target.value))}
         className="h-2 w-full cursor-pointer accent-[var(--maker-accent)] disabled:cursor-not-allowed"
         aria-label={label}
+        aria-valuetext={`${value}${suffix}`}
       />
       <span className="text-right font-medium tabular-nums">{value}{suffix}</span>
     </label>

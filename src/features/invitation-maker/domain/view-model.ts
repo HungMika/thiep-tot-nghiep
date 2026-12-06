@@ -10,15 +10,15 @@ export class PlaceholderExportError extends Error {
 }
 
 export function toViewModel(event: EventDetails, recipient: Recipient): InvitationViewModel {
-  const graduateName = event.graduateName.trim()
-  const recipientName = recipient.name.trim()
+  const graduateName = event.graduateName.trim().normalize("NFC")
+  const recipientName = recipient.name.trim().normalize("NFC")
   const formattedDate = formatEventDate(event.eventDate)
 
   return {
     graduateName: graduateName || TEMPLATE_PLACEHOLDERS.graduateName,
-    schoolName: event.schoolName.trim(),
-    venue: event.venue.trim(),
-    contact: event.contact.trim(),
+    schoolName: event.schoolName.trim().normalize("NFC"),
+    venue: event.venue.trim().normalize("NFC"),
+    contact: event.contact.trim().normalize("NFC"),
     eventDate: formattedDate || TEMPLATE_PLACEHOLDERS.eventDate,
     recipientName: recipientName || TEMPLATE_PLACEHOLDERS.recipientName,
     placeholders: {

@@ -6,7 +6,6 @@ import { createDefaultCardStyle } from "../config/card-style"
 import type { TemplateDefinition, TemplateId, TemplateOptions } from "../domain/types"
 import { toViewModel } from "../domain/view-model"
 import { INVITATION_TEMPLATES, createTemplateOptionDefaults } from "../templates/definitions"
-import { TEMPLATE_RENDERERS } from "../templates/renderers"
 import { InvitationTemplate } from "./invitation-template"
 
 type TemplatePickerProps = {
@@ -30,7 +29,7 @@ const SAMPLE_CONTENT = toViewModel(
 const SAMPLE_THEME = createDefaultCardStyle()
 
 export function TemplatePicker({ templateId, optionsByTemplate, stepNumber, disabled, onSelect }: TemplatePickerProps) {
-  const availableTemplates = INVITATION_TEMPLATES.filter((template) => TEMPLATE_RENDERERS[template.id])
+  const availableTemplates = INVITATION_TEMPLATES
 
   return (
     <section className="maker-panel">
@@ -52,12 +51,13 @@ export function TemplatePicker({ templateId, optionsByTemplate, stepNumber, disa
             <button
               key={template.id}
               type="button"
-              className={`min-w-0 rounded-2xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--maker-accent-deep) ${selected ? "border-(--maker-accent-selected) bg-(--maker-surface-selected)" : "border-(--maker-border) bg-(--maker-white) hover:bg-(--maker-surface-soft)"}`}
+              className={`min-w-0 rounded-2xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--maker-accent-deep) ${selected ? "border-(--maker-accent-selected) bg-(--maker-surface-selected)" : "border-(--maker-border) bg-(--maker-white) hover:bg-(--maker-surface-soft)"} cursor-pointer`}
               aria-pressed={selected}
+              aria-label={template.name}
               disabled={disabled}
               onClick={() => onSelect(template)}
             >
-              <div className="mb-3 flex min-h-44 items-center justify-center overflow-hidden rounded-xl bg-(--maker-surface-cream) p-2">
+              <div className="mb-3 flex min-h-44 items-center justify-center overflow-hidden rounded-xl bg-(--maker-surface-cream) p-2" aria-hidden="true" inert>
                 <div className="w-full maker-preview-shadow template-thumb" style={{ maxWidth: previewWidth }}>
                   <InvitationTemplate
                     content={SAMPLE_CONTENT}

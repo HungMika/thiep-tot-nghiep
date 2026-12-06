@@ -10,6 +10,8 @@ import { getCardFont } from "../config/card-fonts"
 import type { TemplateRendererProps } from "../domain/types"
 import { curveGeometry } from "../domain/curve-geometry"
 import { useMeasuredTextFit } from "../hooks/useMeasuredTextFit"
+import { TEMPLATE_DEFINITIONS } from "./definitions"
+import { readRangeOption } from "./options"
 import { CURVE_SPLIT_COPY } from "./copy"
 
 type CurveStyle = CSSProperties & {
@@ -26,14 +28,14 @@ export function CurveSplitRenderer({
   rootRef,
 }: TemplateRendererProps) {
   const { graduateName, recipientName, eventDate, schoolName, venue, contact } = content
-  const curveDepth = clampOption(options.curveDepth, 75, 0, 120)
-  const photoShade = clampOption(options.photoShade, 35, 0, 80)
+  const curveDepth = readRangeOption(TEMPLATE_DEFINITIONS["curve-split"], options, "curveDepth")
+  const photoShade = readRangeOption(TEMPLATE_DEFINITIONS["curve-split"], options, "photoShade")
   const geometry = curveGeometry({ curveDepth, width: size.width, height: size.height })
   const clipId = `curve-photo-${useId().replace(/[^A-Za-z0-9_-]/gu, "")}`
   const message = CURVE_SPLIT_COPY.invitationMessage(graduateName)
-  const infoRight = size.width - 12
-  const infoLeft = Math.max(infoRight - 164, geometry.maxControlX + 12)
-  const infoWidth = infoRight - infoLeft
+  const infoLeft = geometry.infoLeft
+  const infoWidth = Math.max(1, geometry.infoWidth)
+  const infoRight = infoLeft + infoWidth
   const graduateFit = useMeasuredTextFit(graduateName, theme.titleFontId, {
     maxWidth: size.width * 0.4,
     maxFontSize: size.width * 0.062,
@@ -84,6 +86,7 @@ export function CurveSplitRenderer({
       }
       data-title-font={theme.titleFontId}
       data-body-font={theme.bodyFontId}
+      data-export={exportMode ? "true" : undefined}
       style={rootStyle}
       aria-label={CURVE_SPLIT_COPY.previewLabel(recipientName)}
     >
@@ -94,21 +97,22 @@ export function CurveSplitRenderer({
           </clipPath>
         </defs>
       </svg>
-      {photo ? (
-        <img
-          src={photo.url}
-          alt=""
-          className="curve-split-photo"
-          style={{
-            ...clipStyle,
-            objectPosition: `${photo.settings.positionX}% ${photo.settings.positionY}%`,
-            filter: `blur(${Math.max(0, Math.min(20, photo.settings.blur)) * 0.2}cqw)`,
-            transform: `scale(${photo.settings.zoom * (1 + Math.max(0, Math.min(20, photo.settings.blur)) / 100)})`,
-          }}
-        />
-      ) : (
-        <div className="curve-split-photo-default" style={clipStyle} aria-hidden="true" />
-      )}
+      <div className="curve-split-photo-wrap" style={clipStyle}>
+        {photo ? (
+          <img
+            src={photo.url}
+            alt=""
+            className="curve-split-photo"
+            style={{
+              objectPosition: `${photo.settings.positionX}% ${photo.settings.positionY}%`,
+              filter: `blur(${Math.max(0, Math.min(20, photo.settings.blur)) * 0.2}cqw)`,
+              transform: `scale(${photo.settings.zoom * (1 + Math.max(0, Math.min(20, photo.settings.blur)) / 100)})`,
+            }}
+          />
+        ) : (
+          <div className="curve-split-photo-default" aria-hidden="true" />
+        )}
+      </div>
       <div className="curve-split-photo-shade" style={clipStyle} aria-hidden="true" />
 
       <header className="curve-split-header">
@@ -163,11 +167,6 @@ export function CurveSplitRenderer({
       </section>
     </article>
   )
-}
-
-function clampOption(value: number | string | undefined, fallback: number, min: number, max: number): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) return fallback
-  return Math.min(max, Math.max(min, value))
 }
 
 function toCqw(value: number, designWidth: number): string {

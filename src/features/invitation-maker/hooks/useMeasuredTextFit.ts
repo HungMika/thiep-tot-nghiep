@@ -56,8 +56,7 @@ export function useMeasuredTextFit(
       }
 
       if (cancelled) return
-      const canvas = document.createElement("canvas")
-      const context = canvas.getContext("2d")
+      const context = getMeasureContext()
       const measureText: MeasureText = context
         ? (value, fontSize) => {
             context.font = `${fontWeight} ${fontSize}px ${fontFamily}`
@@ -73,8 +72,21 @@ export function useMeasuredTextFit(
     }
   }, [font.sample, fontFamily, fontWeight, key, stableOptions, text])
 
-  const currentFit = fitState?.key === key ? fitState.result : approximateFit
+  const currentFit = fitState?.result ?? approximateFit
   return { ...currentFit, ready: fitState?.key === key }
+}
+
+let measureContext: CanvasRenderingContext2D | null | undefined
+
+function getMeasureContext(): CanvasRenderingContext2D | null {
+  if (measureContext !== undefined) return measureContext
+  if (typeof document === "undefined") {
+    measureContext = null
+    return measureContext
+  }
+  const canvas = document.createElement("canvas")
+  measureContext = canvas.getContext("2d")
+  return measureContext
 }
 
 const approximateMeasureText: MeasureText = (value, fontSize) => {

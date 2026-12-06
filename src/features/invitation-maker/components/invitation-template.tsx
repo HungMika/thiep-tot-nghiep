@@ -14,7 +14,7 @@ type InvitationTemplateProps = {
   exportMode?: boolean
 }
 
-export const InvitationTemplate = forwardRef<HTMLDivElement, InvitationTemplateProps>(
+export const InvitationTemplate = forwardRef<HTMLElement, InvitationTemplateProps>(
   function InvitationTemplate({
     content,
     template,
@@ -25,7 +25,6 @@ export const InvitationTemplate = forwardRef<HTMLDivElement, InvitationTemplateP
     exportMode = false,
   }, ref) {
     const Renderer = TEMPLATE_RENDERERS[template.id]
-    if (!Renderer) throw new Error(`Mẫu thiệp “${template.id}” chưa có bộ hiển thị.`)
 
     return (
       <Renderer

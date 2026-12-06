@@ -47,7 +47,7 @@ export function BackgroundControls({
           <p className="maker-eyebrow">BƯỚC {stepNumber} · ẢNH NỀN RIÊNG</p>
           <h2>Chọn ảnh cho tấm thiệp</h2>
         </div>
-        <span className="ml-auto rounded-full bg-[var(--maker-surface-cream)] px-2.5 py-1 text-xs font-medium text-[var(--maker-text-accent)]">Tùy chọn</span>
+        <span className="ml-auto rounded-full bg-(--maker-surface-cream) px-2.5 py-1 text-xs font-medium text-(--maker-text-accent)">Tùy chọn</span>
       </div>
 
       <input
@@ -64,13 +64,13 @@ export function BackgroundControls({
       />
 
       {asset ? (
-        <div className="flex items-center gap-3 rounded-2xl border border-[var(--maker-border-warm)] bg-[var(--maker-surface-soft)] p-3">
-          <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[var(--maker-surface-beige)]">
+        <div className="flex items-center gap-3 rounded-2xl border border-(--maker-border-warm) bg-(--maker-surface-soft) p-3">
+          <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-(--maker-surface-beige)">
             <img src={asset.objectUrl} alt="Ảnh nền đã chọn" className="h-full w-full object-cover" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-[var(--maker-ink)]">{asset.originalFile.name}</p>
-            <p className="mt-1 text-xs text-[var(--maker-text-muted-soft)]">
+            <p className="truncate text-sm font-semibold text-(--maker-ink)">{asset.originalFile.name}</p>
+            <p className="mt-1 text-xs text-(--maker-text-muted-soft)">
               {asset.width.toLocaleString("vi-VN")} × {asset.height.toLocaleString("vi-VN")} px
               {asset.renderBlob.type === "image/webp" && " · Đã tối ưu trong trình duyệt"}
             </p>
@@ -91,14 +91,16 @@ export function BackgroundControls({
       ) : (
         <button
           type="button"
-          className={`maker-dropzone ${isDragging ? "maker-dropzone-active" : ""}`}
+          className={`maker-dropzone ${isDragging ? "maker-dropzone-active" : ""} cursor-pointer`}
           disabled={disabled || isProcessing}
           onClick={() => inputRef.current?.click()}
           onDragOver={(event) => {
             event.preventDefault()
             setIsDragging(true)
           }}
-          onDragLeave={() => setIsDragging(false)}
+          onDragLeave={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsDragging(false)
+          }}
           onDrop={(event) => {
             event.preventDefault()
             setIsDragging(false)
@@ -108,10 +110,10 @@ export function BackgroundControls({
           <span className="maker-upload-icon">
             {isProcessing ? <LoaderCircle size={22} className="animate-spin" /> : <ImagePlus size={22} />}
           </span>
-          <span className="font-semibold text-[var(--maker-ink)]">
+          <span className="font-semibold text-(--maker-ink)">
             {isProcessing ? "Đang xử lý ảnh…" : "Tải ảnh lên hoặc kéo thả vào đây"}
           </span>
-          <span className="text-xs text-[var(--maker-text-muted-soft)]">PNG, JPG hoặc WebP</span>
+          <span className="text-xs text-(--maker-text-muted-soft)">PNG, JPG hoặc WebP</span>
         </button>
       )}
 
@@ -119,9 +121,9 @@ export function BackgroundControls({
       <p className="maker-help">Ảnh được xử lý ngay trên thiết bị của bạn, không tải lên máy chủ.</p>
 
       {asset && (
-        <div className="mt-5 space-y-4 border-t border-[var(--maker-border-soft)] pt-4">
+        <div className="mt-5 space-y-4 border-t border-(--maker-border-soft) pt-4">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-semibold text-[var(--maker-ink)]">Điều chỉnh khung ảnh</p>
+            <p className="text-sm font-semibold text-(--maker-ink)">Điều chỉnh khung ảnh</p>
             <Button
               type="button"
               variant="ghost"

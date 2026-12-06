@@ -8,6 +8,8 @@ import { cardStyleToCssVars } from "../config/card-style"
 import { getCardFont } from "../config/card-fonts"
 import type { TemplateRendererProps } from "../domain/types"
 import { useMeasuredTextFit } from "../hooks/useMeasuredTextFit"
+import { TEMPLATE_DEFINITIONS } from "./definitions"
+import { readRangeOption } from "./options"
 import { ARCH_FRAME_COPY } from "./copy"
 
 type ArchStyle = CSSProperties & {
@@ -24,8 +26,8 @@ export function ArchFrameRenderer({
   rootRef,
 }: TemplateRendererProps) {
   const { graduateName, recipientName, eventDate, schoolName, venue, contact } = content
-  const photoShade = clampOption(options.photoShade, 35, 0, 80)
-  const outlineOffset = clampOption(options.outlineOffset, 9, 0, 24)
+  const photoShade = readRangeOption(TEMPLATE_DEFINITIONS["arch-frame"], options, "photoShade")
+  const outlineOffset = readRangeOption(TEMPLATE_DEFINITIONS["arch-frame"], options, "outlineOffset")
   const frameWidth = 286
   const frameHeight = 306
   const frameX = (size.width - frameWidth) / 2
@@ -75,25 +77,27 @@ export function ArchFrameRenderer({
       data-fit-ready={graduateFit.ready && recipientFit.ready ? "true" : "false"}
       data-title-font={theme.titleFontId}
       data-body-font={theme.bodyFontId}
+      data-export={exportMode ? "true" : undefined}
       style={rootStyle}
       aria-label={ARCH_FRAME_COPY.previewLabel(recipientName)}
     >
       <span className="arch-frame-kicker">{ARCH_FRAME_COPY.kicker}</span>
-      {photo ? (
-        <img
-          src={photo.url}
-          alt=""
-          className="arch-frame-photo"
-          style={{
-            ...photoPosition,
-            objectPosition: `${photo.settings.positionX}% ${photo.settings.positionY}%`,
-            filter: `blur(${Math.max(0, Math.min(20, photo.settings.blur)) * 0.2}cqw)`,
-            transform: `scale(${photo.settings.zoom * (1 + Math.max(0, Math.min(20, photo.settings.blur)) / 100)})`,
-          }}
-        />
-      ) : (
-        <div className="arch-frame-photo-default" style={photoPosition} aria-hidden="true" />
-      )}
+      <div className="arch-frame-photo-wrap" style={photoPosition}>
+        {photo ? (
+          <img
+            src={photo.url}
+            alt=""
+            className="arch-frame-photo"
+            style={{
+              objectPosition: `${photo.settings.positionX}% ${photo.settings.positionY}%`,
+              filter: `blur(${Math.max(0, Math.min(20, photo.settings.blur)) * 0.2}cqw)`,
+              transform: `scale(${photo.settings.zoom * (1 + Math.max(0, Math.min(20, photo.settings.blur)) / 100)})`,
+            }}
+          />
+        ) : (
+          <div className="arch-frame-photo-default" aria-hidden="true" />
+        )}
+      </div>
       <div className="arch-frame-photo-shade" style={photoPosition} aria-hidden="true" />
       <div className="arch-frame-outline" style={outlinePosition} aria-hidden="true" />
 
@@ -146,11 +150,6 @@ export function ArchFrameRenderer({
       </section>
     </article>
   )
-}
-
-function clampOption(value: number | string | undefined, fallback: number, min: number, max: number): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) return fallback
-  return Math.min(max, Math.max(min, value))
 }
 
 function toCqw(value: number, designWidth: number): string {

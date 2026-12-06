@@ -6,13 +6,11 @@ export type InvitationRenderErrorKind = "background" | "font" | "image" | "captu
 
 export class InvitationRenderError extends Error {
   readonly kind: InvitationRenderErrorKind
-  readonly cause: unknown
 
   constructor(kind: InvitationRenderErrorKind, cause: unknown) {
-    super("INVITATION_RENDER_FAILED")
+    super("INVITATION_RENDER_FAILED", { cause })
     this.name = "InvitationRenderError"
     this.kind = kind
-    this.cause = cause
   }
 }
 
@@ -113,7 +111,7 @@ export async function renderInvitationPng(
   }
 }
 
-export function waitForTemplateFit(element: HTMLElement, signal: AbortSignal): Promise<void> {
+export function waitForTemplateFit(element: HTMLElement, signal: AbortSignal, timeoutMs = 10000): Promise<void> {
   throwIfAborted(signal)
   if (element.dataset.fitReady !== "false") return Promise.resolve()
 
@@ -127,8 +125,13 @@ export function waitForTemplateFit(element: HTMLElement, signal: AbortSignal): P
       cleanup()
       reject(createAbortError())
     }
+    const timeout = window.setTimeout(() => {
+      cleanup()
+      reject(new InvitationRenderError("font", new Error("Fit timeout")))
+    }, timeoutMs)
     const cleanup = () => {
       observer.disconnect()
+      window.clearTimeout(timeout)
       signal.removeEventListener("abort", handleAbort)
     }
 

@@ -41,4 +41,17 @@ describe("toViewModel", () => {
     const complete = toViewModel(completeEvent, recipient)
     expect(() => assertExportableViewModel(complete)).not.toThrow()
   })
+
+  it("normalizes decomposed Vietnamese text to the same view model as NFC input", () => {
+    const nfd = toViewModel(
+      { ...completeEvent, graduateName: "Nguye\u0302\u0303n Mi\u0300nh Anh" },
+      { ...recipient, name: "Tra\u0302\u0300n Minh" }
+    )
+    const nfc = toViewModel(
+      { ...completeEvent, graduateName: "Nguyễn Mình Anh" },
+      { ...recipient, name: "Trần Minh" }
+    )
+
+    expect(nfd).toEqual(nfc)
+  })
 })

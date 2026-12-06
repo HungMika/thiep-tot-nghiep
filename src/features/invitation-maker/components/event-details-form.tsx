@@ -35,6 +35,7 @@ export function EventDetailsForm({ event, errors, disabled, stepNumber, onChange
             maxLength={FIELD_LIMITS.graduateName}
             disabled={disabled}
             aria-invalid={Boolean(errors?.graduateName)}
+            aria-describedby={errors?.graduateName ? "graduate-name-error" : undefined}
             className="maker-input"
           />
         </Field>
@@ -49,6 +50,7 @@ export function EventDetailsForm({ event, errors, disabled, stepNumber, onChange
             onChange={(e) => onChange("eventDate", e.target.value)}
             disabled={disabled}
             aria-invalid={Boolean(errors?.eventDate)}
+            aria-describedby={errors?.eventDate ? "event-date-error" : undefined}
             className="maker-input"
           />
           <p className="maker-help">Ngày sẽ hiển thị theo định dạng DD/MM/YYYY.</p>
@@ -63,6 +65,7 @@ export function EventDetailsForm({ event, errors, disabled, stepNumber, onChange
             maxLength={FIELD_LIMITS.schoolName}
             disabled={disabled}
             aria-invalid={Boolean(errors?.schoolName)}
+            aria-describedby={errors?.schoolName ? "school-name-error" : undefined}
             className="maker-input"
           />
         </Field>
@@ -77,6 +80,7 @@ export function EventDetailsForm({ event, errors, disabled, stepNumber, onChange
               maxLength={FIELD_LIMITS.venue}
               disabled={disabled}
               aria-invalid={Boolean(errors?.venue)}
+              aria-describedby={errors?.venue ? "event-venue-error" : undefined}
               className="maker-input pr-10"
             />
             <MapPin size={17} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--maker-text-accent-soft)]" />
@@ -96,6 +100,7 @@ export function EventDetailsForm({ event, errors, disabled, stepNumber, onChange
               maxLength={FIELD_LIMITS.contact}
               disabled={disabled}
               aria-invalid={Boolean(errors?.contact)}
+              aria-describedby={errors?.contact ? "event-contact-error" : undefined}
               className="maker-input pr-10"
             />
             <Phone size={17} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--maker-text-accent-soft)]" />

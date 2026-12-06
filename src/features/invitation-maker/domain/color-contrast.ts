@@ -22,6 +22,21 @@ export function getContrastRatio(firstColor: string, secondColor: string): numbe
   return (lighter + 0.05) / (darker + 0.05)
 }
 
+export function safeContrastRatio(firstColor: string, secondColor: string): number | null {
+  try {
+    return getContrastRatio(firstColor, secondColor)
+  } catch {
+    return null
+  }
+}
+
+export function pickReadableInk(background: string, light: string, dark: string): string {
+  const lightRatio = safeContrastRatio(background, light)
+  const darkRatio = safeContrastRatio(background, dark)
+  if (lightRatio === null || darkRatio === null) return light
+  return lightRatio >= darkRatio ? light : dark
+}
+
 export function isLightColor(color: string): boolean {
   return getRelativeLuminance(color) > 0.5
 }

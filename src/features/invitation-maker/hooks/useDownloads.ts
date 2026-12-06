@@ -2,18 +2,17 @@
 
 import { useCallback, useState } from "react"
 import { toast } from "sonner"
-import type { GeneratedInvitation, Recipient, TemplateDefinition } from "../domain/types"
-import { createInvitationArchiveFileName, createInvitationFileName } from "../domain/file-names"
+import type { GeneratedInvitation, TemplateDefinition } from "../domain/types"
+import { createInvitationArchiveFileName } from "../domain/file-names"
 import { createInvitationPdf, createInvitationZip, downloadBlob } from "../lib/export-files"
 
 type UseDownloadsOptions = {
   generated: GeneratedInvitation[]
-  recipients: Recipient[]
   graduateName: string
   template: TemplateDefinition
 }
 
-export function useDownloads({ generated, recipients, graduateName, template }: UseDownloadsOptions) {
+export function useDownloads({ generated, graduateName, template }: UseDownloadsOptions) {
   const [isCreatingZip, setIsCreatingZip] = useState(false)
   const [zipProgress, setZipProgress] = useState(0)
 
@@ -47,15 +46,13 @@ export function useDownloads({ generated, recipients, graduateName, template }: 
   const downloadPdf = useCallback(async (invitation: GeneratedInvitation) => {
     try {
       const pdf = await createInvitationPdf(invitation.blob, template.printSizeMm.width, template.printSizeMm.height)
-      const recipientIndex = recipients.findIndex((recipient) => recipient.id === invitation.recipientId)
-      const pdfName = createInvitationFileName(invitation.recipientName, Math.max(0, recipientIndex), "pdf")
-      downloadBlob(pdf, pdfName)
+      downloadBlob(pdf, `${invitation.baseName}.pdf`)
       toast.success("Đã tải tệp PDF.")
     } catch (cause) {
       console.error("Invitation PDF creation failed", cause)
       toast.error("Không thể tạo PDF. Vui lòng thử lại.")
     }
-  }, [recipients, template.printSizeMm.height, template.printSizeMm.width])
+  }, [template.printSizeMm.height, template.printSizeMm.width])
 
   return { isCreatingZip, zipProgress, downloadZip, downloadOne, downloadPdf }
 }

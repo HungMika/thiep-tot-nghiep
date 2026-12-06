@@ -10,6 +10,7 @@ export type LandscapeGeometry = {
   height: number
   requestedSlantDeg: number
   edgeSlantDeg: number
+  maxSafeSlantDeg: number
   edgeTopX: number
   edgeBottomX: number
   photoPolygon: readonly [{ x: number; y: number }, { x: number; y: number }, { x: number; y: number }, { x: number; y: number }]
@@ -29,7 +30,7 @@ export function landscapeGeometry(input: LandscapeGeometryInput): LandscapeGeome
   const maxRise = Math.max(0, maxTopX - edgeBottomX)
   const maxSafeSlant = (Math.atan(maxRise / height) * 180) / Math.PI
   const edgeSlantDeg = Math.min(requestedSlantDeg, maxSafeSlant)
-  const edgeTopX = edgeBottomX + height * Math.tan((edgeSlantDeg * Math.PI) / 180)
+  const edgeTopX = Math.min(edgeBottomX + height * Math.tan((edgeSlantDeg * Math.PI) / 180), maxTopX)
   const photoPolygon: LandscapeGeometry["photoPolygon"] = [
     { x: 0, y: 0 },
     { x: edgeTopX, y: 0 },
@@ -48,6 +49,7 @@ export function landscapeGeometry(input: LandscapeGeometryInput): LandscapeGeome
     height,
     requestedSlantDeg,
     edgeSlantDeg,
+    maxSafeSlantDeg: maxSafeSlant,
     edgeTopX,
     edgeBottomX,
     photoPolygon,

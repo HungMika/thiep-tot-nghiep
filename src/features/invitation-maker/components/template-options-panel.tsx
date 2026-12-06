@@ -28,19 +28,31 @@ export function TemplateOptionsPanel({ template, values, disabled, onChange }: T
         {template.options.map((option) => {
           const value = values[option.key] ?? option.default
           if (option.type === "range") {
+            const storedValue = typeof value === "number" ? value : option.default
+            const computedMax = option.maxFor ? option.maxFor(values, template.size) : option.max
+            const effectiveMax = Math.max(option.min, Math.min(option.max, Number.isFinite(computedMax) ? computedMax : option.max))
+            const clampedValue = Math.min(effectiveMax, Math.max(option.min, storedValue))
+            const displayedMax = Number(effectiveMax.toFixed(1))
+
             return (
-              <RangeField
-                key={option.key}
-                label={option.label}
-                value={typeof value === "number" ? value : option.default}
-                min={option.min}
-                max={option.max}
-                step={option.step}
-                suffix={option.unit}
-                layout="stacked"
-                disabled={disabled}
-                onChange={(nextValue) => onChange(option.key, nextValue)}
-              />
+              <div key={option.key} className="space-y-1">
+                <RangeField
+                  label={option.label}
+                  value={clampedValue}
+                  min={option.min}
+                  max={effectiveMax}
+                  step={option.step}
+                  suffix={option.unit}
+                  layout="stacked"
+                  disabled={disabled}
+                  onChange={(nextValue) => onChange(option.key, nextValue)}
+                />
+                {storedValue > effectiveMax && (
+                  <p className="text-xs leading-5 text-[var(--maker-text-warning)]">
+                    Đã giới hạn ở {displayedMax}{option.unit} để nội dung không bị che.
+                  </p>
+                )}
+              </div>
             )
           }
 

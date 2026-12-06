@@ -8,7 +8,13 @@ import { cardStyleToCssVars } from "../config/card-style";
 import { getCardFont } from "../config/card-fonts";
 import type { TemplateRendererProps } from "../domain/types";
 import { useMeasuredTextFit } from "../hooks/useMeasuredTextFit";
+import { TEMPLATE_DEFINITIONS } from "./definitions";
+import { readRangeOption } from "./options";
 import { FLOATING_CARD_COPY } from "./copy";
+
+const RECIPIENT_LINE_HEIGHT = 1.12;
+const MESSAGE_LINE_HEIGHT = 1.12;
+const DETAIL_LINE_HEIGHT = 1.15;
 
 type FloatingStyle = CSSProperties & {
   "--floating-photo-shade": string;
@@ -25,9 +31,9 @@ export function FloatingCardRenderer({
 }: TemplateRendererProps) {
   const { graduateName, recipientName, eventDate, schoolName, venue, contact } =
     content;
-  const requestedCardTop = clampOption(options.cardTop, 62, 55, 70);
-  const cardRadius = clampOption(options.cardRadius, 26, 10, 40);
-  const photoShade = clampOption(options.photoShade, 35, 0, 80);
+  const requestedCardTop = readRangeOption(TEMPLATE_DEFINITIONS["floating-card"], options, "cardTop");
+  const cardRadius = readRangeOption(TEMPLATE_DEFINITIONS["floating-card"], options, "cardRadius");
+  const photoShade = readRangeOption(TEMPLATE_DEFINITIONS["floating-card"], options, "photoShade");
   const message = FLOATING_CARD_COPY.invitationMessage(graduateName);
   const graduateFit = useMeasuredTextFit(graduateName, theme.titleFontId, {
     maxWidth: size.width * 0.82,
@@ -80,10 +86,10 @@ export function FloatingCardRenderer({
     size.width * 0.031 +
     size.width * 0.003 +
     size.width * 0.0225 +
-    recipientFit.lines.length * recipientFit.fontSize * 1.08 +
-    messageFit.lines.length * messageFit.fontSize * 1.2 +
-    venueFit.lines.length * venueFit.fontSize * 1.18 +
-    contactFit.lines.length * contactFit.fontSize * 1.18 +
+    recipientFit.lines.length * recipientFit.fontSize * RECIPIENT_LINE_HEIGHT +
+    messageFit.lines.length * messageFit.fontSize * MESSAGE_LINE_HEIGHT +
+    venueFit.lines.length * venueFit.fontSize * DETAIL_LINE_HEIGHT +
+    contactFit.lines.length * contactFit.fontSize * DETAIL_LINE_HEIGHT +
     verticalGaps +
     6;
   const cardTopY = Math.min(
@@ -138,6 +144,7 @@ export function FloatingCardRenderer({
       }
       data-title-font={theme.titleFontId}
       data-body-font={theme.bodyFontId}
+      data-export={exportMode ? "true" : undefined}
       style={rootStyle}
       aria-label={FLOATING_CARD_COPY.previewLabel(recipientName)}
     >
@@ -269,16 +276,6 @@ export function FloatingCardRenderer({
       </section>
     </article>
   );
-}
-
-function clampOption(
-  value: number | string | undefined,
-  fallback: number,
-  min: number,
-  max: number,
-): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
-  return Math.min(max, Math.max(min, value));
 }
 
 function toCqw(value: number, designWidth: number): string {

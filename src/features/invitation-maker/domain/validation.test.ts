@@ -71,4 +71,13 @@ describe("validateProject", () => {
     expect(hasFormErrors({ recipients: {}, recipientList: "Vui lòng thêm người nhận." })).toBe(true)
     expect(hasFormErrors({ recipients: {} })).toBe(false)
   })
+
+  it("counts length limits against the normalized NFC form", () => {
+    const project = createProject()
+    project.event.graduateName = "e\u0302".repeat(100)
+    expect(validateProject(project).graduateName).toBeUndefined()
+
+    project.event.graduateName = "e\u0302".repeat(101)
+    expect(validateProject(project).graduateName).toContain("100")
+  })
 })

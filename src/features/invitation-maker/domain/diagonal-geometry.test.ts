@@ -46,7 +46,7 @@ describe("diagonalGeometry", () => {
     expect(geometry.width).toBe(1)
     expect(geometry.height).toBe(1)
     expect(geometry.seamYLeft).toBe(1)
-    expect(geometry.seamYRight).toBe(0)
+    expect(geometry.seamYRight).toBeCloseTo(0)
   })
 
   it("uses the specified perpendicular gradient angle and seam-position formula", () => {
@@ -60,5 +60,55 @@ describe("diagonalGeometry", () => {
     expect(geometry.seamGradientPosition).toBeCloseTo(
       expectedLength / 2 + (seamMidY - 315) * -Math.cos(theta)
     )
+  })
+
+  it("clamps the angle so the header stays above the seam", () => {
+    const headerBottomY = 150
+    const geometry = diagonalGeometry({
+      angleDeg: 45,
+      seamPosition: 630 * 0.48,
+      direction: "right",
+      width: 420,
+      height: 630,
+      headerBottomY,
+    })
+
+    expect(geometry.requestedAngleDeg).toBe(45)
+    expect(geometry.angleDeg).toBeLessThan(45)
+    expect(geometry.angleDeg).toBeCloseTo(geometry.maxSafeAngleDeg)
+    const seamAtHeaderEdge = geometry.seamYLeft - geometry.seamYRight === 0
+      ? geometry.seamYLeft
+      : geometry.seamYLeft + (geometry.seamYRight - geometry.seamYLeft) * 0.64
+    expect(seamAtHeaderEdge).toBeGreaterThanOrEqual(headerBottomY + 8 - 1e-9)
+    expect(geometry.seamYLeft).toBeCloseTo(630 * 0.48)
+  })
+
+  it("preserves the old behavior when the new content limits are omitted", () => {
+    const requested = diagonalGeometry({ angleDeg: 31, seamPosition: 388, direction: "left", width: 420, height: 630 })
+    const withLimits = diagonalGeometry({
+      angleDeg: 31,
+      seamPosition: 388,
+      direction: "left",
+      width: 420,
+      height: 630,
+      headerBottomY: 0,
+      infoMinHeight: 0,
+    })
+
+    expect(requested.angleDeg).toBe(31)
+    expect(requested.seamYLeft).toBeCloseTo(388 - 420 * Math.tan((31 * Math.PI) / 180))
+    expect(withLimits.angleDeg).toBeCloseTo(requested.angleDeg)
+    expect(withLimits.seamYLeft).toBeCloseTo(requested.seamYLeft)
+    expect(withLimits.seamYRight).toBeCloseTo(requested.seamYRight)
+  })
+
+  it("keeps left and right mirrored after clamping", () => {
+    const limits = { angleDeg: 45, seamPosition: 630 * 0.48, width: 420, height: 630, headerBottomY: 150 }
+    const right = diagonalGeometry({ ...limits, direction: "right" })
+    const left = diagonalGeometry({ ...limits, direction: "left" })
+
+    expect(left.angleDeg).toBeCloseTo(right.angleDeg)
+    expect(left.seamYLeft).toBeCloseTo(right.seamYRight)
+    expect(left.seamYRight).toBeCloseTo(right.seamYLeft)
   })
 })

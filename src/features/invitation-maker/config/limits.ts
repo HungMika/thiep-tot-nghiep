@@ -1,3 +1,5 @@
+export const INITIAL_RECIPIENT_ID = "initial-recipient"
+
 export const MAX_RECIPIENTS = 10
 
 export const FIELD_LIMITS = {

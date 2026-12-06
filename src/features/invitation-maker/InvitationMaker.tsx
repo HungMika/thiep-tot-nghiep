@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { Archive, ArrowDownToLine, Check, Download, FileDown, LoaderCircle, ShieldCheck, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { BackgroundControls } from "./components/background-controls"
@@ -12,7 +12,7 @@ import { TemplateOptionsPanel } from "./components/template-options-panel"
 import { TemplatePicker } from "./components/template-picker"
 import { DEFAULT_BACKGROUND_SETTINGS } from "./config/background-settings"
 import { createDefaultCardStyle } from "./config/card-style"
-import { MAX_RECIPIENTS } from "./config/limits"
+import { INITIAL_RECIPIENT_ID, MAX_RECIPIENTS } from "./config/limits"
 import { formatEventDate } from "./domain/format"
 import { toViewModel } from "./domain/view-model"
 import type { BackgroundSettings, CardStyle, EventDetails, InvitationProject, TemplateDefinition } from "./domain/types"
@@ -23,7 +23,6 @@ import { useDownloads } from "./hooks/useDownloads"
 import { useInvitationExport } from "./hooks/useInvitationExport"
 import { useRecipients } from "./hooks/useRecipients"
 
-const INITIAL_RECIPIENT_ID = "initial-recipient"
 const WORKFLOW_STEPS = ["template", "event", "photo", "recipients", "theme", "download"] as const
 type WorkflowStep = (typeof WORKFLOW_STEPS)[number]
 
@@ -81,7 +80,6 @@ export default function InvitationMaker() {
   } = useBackgroundAsset({ onAssetChange: resetBackgroundSettings })
 
   const {
-    recipients,
     selectedRecipient,
     selectedRecipientId,
     selectRecipient,
@@ -97,12 +95,33 @@ export default function InvitationMaker() {
     downloadPdf,
   } = useDownloads({
     generated,
-    recipients,
     graduateName: project.event.graduateName,
     template: activeTemplate,
   })
 
   const selectedViewModel = toViewModel(project.event, selectedRecipient)
+
+  useEffect(() => {
+    if (!validation) return
+
+    const ids: string[] = []
+    if (validation.graduateName) ids.push("graduate-name")
+    if (validation.eventDate) ids.push("event-date")
+    if (validation.schoolName) ids.push("school-name")
+    if (validation.venue) ids.push("event-venue")
+    if (validation.contact) ids.push("event-contact")
+    if (Object.values(validation.recipients).some(Boolean)) {
+      const firstInvalidRecipient = project.recipients.find((recipient) => validation.recipients[recipient.id])
+      if (firstInvalidRecipient) ids.push(`recipient-${firstInvalidRecipient.id}`)
+    }
+
+    const firstInvalidId = ids[0]
+    if (!firstInvalidId) return
+    const element = document.getElementById(firstInvalidId)
+    if (!(element instanceof HTMLElement)) return
+    element.scrollIntoView({ block: "center" })
+    element.focus({ preventScroll: true })
+  }, [validation, project.recipients])
 
   function updateEvent<K extends keyof EventDetails>(field: K, value: EventDetails[K]) {
     updateProject((current) => ({
@@ -276,7 +295,7 @@ export default function InvitationMaker() {
 
               <Button
                 type="button"
-                className="maker-primary-button h-12 w-full text-sm"
+                className="maker-primary-button h-12 w-full text-sm cursor-pointer"
                 onClick={generateInvitations}
                 disabled={isGenerating || isProcessingImage}
               >
@@ -374,8 +393,8 @@ export default function InvitationMaker() {
             template={exportTarget.template}
             templateOptions={exportTarget.templateOptions}
             backgroundUrl={exportTarget.backgroundUrl}
-            backgroundSettings={project.backgroundSettings}
-            cardStyle={project.cardStyle}
+            backgroundSettings={exportTarget.backgroundSettings}
+            cardStyle={exportTarget.cardStyle}
             exportMode
           />
         </div>

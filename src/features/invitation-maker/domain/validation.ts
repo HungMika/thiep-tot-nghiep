@@ -4,10 +4,14 @@ import { FIELD_LIMITS, MAX_RECIPIENTS, MIN_CONTACT_DIGITS } from "../config/limi
 
 export function validateProject(project: InvitationProject): FormErrors {
   const errors: FormErrors = { recipients: {} }
+  const graduateName = normalizeText(project.event.graduateName)
+  const schoolName = normalizeText(project.event.schoolName)
+  const venue = normalizeText(project.event.venue)
+  const contact = normalizeText(project.event.contact)
 
-  if (!project.event.graduateName.trim()) {
+  if (!graduateName) {
     errors.graduateName = "Vui lòng nhập tên người tốt nghiệp."
-  } else if (project.event.graduateName.length > FIELD_LIMITS.graduateName) {
+  } else if (graduateName.length > FIELD_LIMITS.graduateName) {
     errors.graduateName = `Tên người tốt nghiệp không được vượt quá ${FIELD_LIMITS.graduateName} ký tự.`
   }
 
@@ -15,15 +19,14 @@ export function validateProject(project: InvitationProject): FormErrors {
     errors.eventDate = `Vui lòng chọn ngày hợp lệ trong khoảng năm ${MIN_EVENT_YEAR} đến ${MAX_EVENT_YEAR}.`
   }
 
-  if (project.event.schoolName.length > FIELD_LIMITS.schoolName) {
+  if (schoolName.length > FIELD_LIMITS.schoolName) {
     errors.schoolName = `Tên trường không được vượt quá ${FIELD_LIMITS.schoolName} ký tự.`
   }
 
-  if (project.event.venue.length > FIELD_LIMITS.venue) {
+  if (venue.length > FIELD_LIMITS.venue) {
     errors.venue = `Địa điểm không được vượt quá ${FIELD_LIMITS.venue} ký tự.`
   }
 
-  const contact = project.event.contact.trim()
   if (contact.length > FIELD_LIMITS.contact) {
     errors.contact = `Thông tin liên hệ không được vượt quá ${FIELD_LIMITS.contact} ký tự.`
   } else if (contact && (!/^[0-9 +().-]+$/.test(contact) || contact.replace(/\D/g, "").length < MIN_CONTACT_DIGITS)) {
@@ -38,14 +41,19 @@ export function validateProject(project: InvitationProject): FormErrors {
   }
 
   for (const recipient of project.recipients) {
-    if (!recipient.name.trim()) {
+    const recipientName = normalizeText(recipient.name)
+    if (!recipientName) {
       errors.recipients[recipient.id] = "Vui lòng nhập tên người nhận."
-    } else if (recipient.name.length > FIELD_LIMITS.recipientName) {
+    } else if (recipientName.length > FIELD_LIMITS.recipientName) {
       errors.recipients[recipient.id] = `Tên người nhận không được vượt quá ${FIELD_LIMITS.recipientName} ký tự.`
     }
   }
 
   return errors
+}
+
+function normalizeText(value: string): string {
+  return value.trim().normalize("NFC")
 }
 
 export function hasFormErrors(errors: FormErrors): boolean {

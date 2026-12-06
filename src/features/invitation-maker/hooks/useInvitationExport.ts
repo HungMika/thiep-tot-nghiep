@@ -5,6 +5,8 @@ import { toast } from "sonner"
 import { assertExportableViewModel, PlaceholderExportError, toViewModel } from "../domain/view-model"
 import { hasFormErrors, validateProject } from "../domain/validation"
 import type {
+  BackgroundSettings,
+  CardStyle,
   FormErrors,
   GeneratedInvitation,
   GenerationFailure,
@@ -31,6 +33,8 @@ type ExportTarget = {
   template: TemplateDefinition
   templateOptions: TemplateOptions
   backgroundUrl?: string
+  backgroundSettings: BackgroundSettings
+  cardStyle: CardStyle
 }
 
 type Progress = {
@@ -46,7 +50,7 @@ export function useInvitationExport() {
   const [isGenerating, setIsGenerating] = useState(false)
   const [validation, setValidation] = useState<FormErrors | null>(null)
   const [exportTarget, setExportTarget] = useState<ExportTarget | null>(null)
-  const exportElementRef = useRef<HTMLDivElement>(null)
+  const exportElementRef = useRef<HTMLElement>(null)
   const activeControllerRef = useRef<AbortController | null>(null)
   const generatingRef = useRef(false)
 
@@ -125,11 +129,11 @@ export function useInvitationExport() {
             template,
             templateOptions: project.templateOptions[template.id] ?? createTemplateOptionDefaults(template),
             backgroundUrl,
+            backgroundSettings: project.backgroundSettings,
+            cardStyle: project.cardStyle,
           })
-          await waitForNextFrame(signal)
 
-          const element = exportElementRef.current
-          if (!element) throw new Error("Không tìm thấy mẫu thiệp cần xuất.")
+          const element = await waitForExportElement(exportElementRef, signal)
           await waitForTemplateFit(element, signal)
           if (fontEmbedCSS === undefined) {
             fontEmbedCSS = await createFontEmbedCss(element, project.cardStyle, signal)
@@ -142,14 +146,20 @@ export function useInvitationExport() {
             project.cardStyle.colors.background,
             signal
           )
+          const fileName = createInvitationFileName(recipient.name.trim(), index, "png")
           successful.push({
             recipientId: recipient.id,
             recipientName: recipient.name.trim(),
-            fileName: createInvitationFileName(recipient.name.trim(), index, "png"),
+            fileName,
+            baseName: fileName.replace(/\.png$/u, ""),
             blob,
           })
           setGenerated([...successful])
         } catch (cause) {
+          if (isAbortError(cause)) {
+            cancelled = true
+            break
+          }
           failed.push({
             recipientId: recipient.id,
             recipientName: recipient.name.trim(),
@@ -157,10 +167,6 @@ export function useInvitationExport() {
             cause,
           })
           setFailures([...failed])
-          if (isAbortError(cause)) {
-            cancelled = true
-            break
-          }
         } finally {
           setExportTarget(null)
           await waitForNextFrame()
@@ -224,18 +230,41 @@ function getVietnameseExportError(cause: unknown): string {
   return "Không thể tạo ảnh cho người nhận này. Bạn có thể thử tạo lại."
 }
 
+async function waitForExportElement(ref: { current: HTMLElement | null }, signal?: AbortSignal): Promise<HTMLElement> {
+  for (let frame = 0; frame < 20; frame += 1) {
+    await waitForNextFrame(signal)
+    if (ref.current) return ref.current
+  }
+  throw new Error("Không tìm thấy mẫu thiệp cần xuất.")
+}
+
 function waitForNextFrame(signal?: AbortSignal): Promise<void> {
   if (signal?.aborted) return Promise.reject(new DOMException("The operation was aborted.", "AbortError"))
 
   return new Promise((resolve, reject) => {
-    const frame = window.requestAnimationFrame(() => {
-      signal?.removeEventListener("abort", handleAbort)
-      resolve()
-    })
-    const handleAbort = () => {
+    let frame = 0
+    let timeout = 0
+    let settled = false
+    const cleanup = () => {
       window.cancelAnimationFrame(frame)
+      window.clearTimeout(timeout)
+      signal?.removeEventListener("abort", handleAbort)
+    }
+    const finish = () => {
+      if (settled) return
+      settled = true
+      cleanup()
+      resolve()
+    }
+    const handleAbort = () => {
+      if (settled) return
+      settled = true
+      cleanup()
       reject(new DOMException("The operation was aborted.", "AbortError"))
     }
+
+    frame = window.requestAnimationFrame(finish)
+    timeout = window.setTimeout(finish, 100)
     signal?.addEventListener("abort", handleAbort, { once: true })
   })
 }

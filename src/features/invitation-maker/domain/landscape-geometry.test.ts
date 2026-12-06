@@ -14,6 +14,12 @@ describe("landscapeGeometry", () => {
     const geometry = landscapeGeometry({ edgeSlantDeg: 20, edgePositionPercent: 60, width: 630, height: 420 })
 
     expect(geometry.edgeSlantDeg).toBeLessThan(20)
-    expect(geometry.width - geometry.edgeTopX - 32).toBeGreaterThanOrEqual(630 * 0.32)
+    expect(geometry.width - geometry.edgeTopX - 32).toBeGreaterThanOrEqual(630 * 0.32 - 1e-9)
+  })
+
+  it("reports the maximum safe slant for the current edge position", () => {
+    const geometry = landscapeGeometry({ edgeSlantDeg: 20, edgePositionPercent: 60, width: 630, height: 420 })
+
+    expect(geometry.maxSafeSlantDeg).toBeCloseTo(2.5, 1)
   })
 })
