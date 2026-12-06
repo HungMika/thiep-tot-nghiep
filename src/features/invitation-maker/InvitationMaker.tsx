@@ -44,8 +44,8 @@ import { useInvitationExport } from "./hooks/useInvitationExport";
 import { useRecipients } from "./hooks/useRecipients";
 
 const WORKFLOW_STEPS = [
-  "template",
   "event",
+  "template",
   "photo",
   "recipients",
   "theme",
@@ -239,6 +239,14 @@ export default function InvitationMaker() {
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.08fr)_minmax(330px,0.92fr)] lg:gap-7">
           <div className="space-y-4">
+            <EventDetailsForm
+              event={project.event}
+              errors={validation}
+              disabled={isGenerating}
+              stepNumber={getStepNumber("event")}
+              onChange={updateEvent}
+            />
+
             <TemplatePicker
               templateId={project.templateId}
               optionsByTemplate={project.templateOptions}
@@ -252,14 +260,6 @@ export default function InvitationMaker() {
               values={activeTemplateOptions}
               disabled={isGenerating}
               onChange={updateTemplateOption}
-            />
-
-            <EventDetailsForm
-              event={project.event}
-              errors={validation}
-              disabled={isGenerating}
-              stepNumber={getStepNumber("event")}
-              onChange={updateEvent}
             />
 
             <BackgroundControls
