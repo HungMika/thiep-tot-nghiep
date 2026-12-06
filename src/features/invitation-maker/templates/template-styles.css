@@ -1,0 +1,1124 @@
+/* Invitation compositions; each renderer owns its root variables and data-template scope. */
+@layer components {
+.invitation-artboard {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--card-bg);
+  color: var(--card-text);
+  container-type: inline-size;
+  font-family: var(--card-font-body);
+
+  /* bo góc nhỏ, ~1.5% chiều rộng (≈ 6px với thiệp 420px) */
+  --artboard-radius: 1.5% / 1%;          /* dọc 420×630 */
+  border-radius: var(--artboard-radius);
+}
+.invitation-artboard[data-template="landscape-split"] { --artboard-radius: 1.5% / 2.25%; } /* ngang 630×420 */
+.invitation-artboard[data-template="curve-split"]     { --artboard-radius: 1.5%; }         /* vuông 540×540 */
+
+.invitation-artboard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  /* mảnh hơn (0.24cqw → 0.12cqw) và nhạt đi 45% */
+  border: max(0.75px, 0.12cqw) solid color-mix(in srgb, var(--card-accent) 55%, transparent);
+  border-radius: inherit;
+}
+
+/* Thiệp thu nhỏ trong bộ chọn mẫu: bỏ viền và bo góc */
+.template-thumb .invitation-artboard {
+  border-radius: 0;
+}
+.template-thumb .invitation-artboard::after {
+  display: none;
+}
+
+[data-template="warm-graduation"] .invitation-artboard-photo,
+[data-template="warm-graduation"] .invitation-artboard-default {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--warm-photo-height);
+}
+
+[data-template="warm-graduation"] .invitation-artboard-photo {
+  object-fit: cover;
+  transform-origin: center;
+}
+
+[data-template="warm-graduation"] .invitation-artboard-photo-fade {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: var(--warm-photo-fade-anchor);
+  left: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0%, var(--card-bg) 100%);
+  opacity: 0.13;
+}
+
+[data-template="warm-graduation"] .invitation-artboard-default {
+  background:
+    radial-gradient(ellipse at 75% 18%, var(--card-bg), transparent 45%),
+    radial-gradient(ellipse at 12% 74%, var(--card-accent), transparent 48%),
+    linear-gradient(145deg, var(--card-accent) 0%, var(--card-shade) 52%, var(--card-bg) 100%);
+}
+
+[data-template="warm-graduation"] .invitation-artboard-shade {
+  position: absolute;
+  inset: 0 0 var(--warm-shade-bottom);
+  background: linear-gradient(180deg, var(--card-shade) 0%, transparent 50%, var(--card-bg) 100%);
+  opacity: var(--card-shade-opacity);
+}
+
+.invitation-artboard[data-template="warm-graduation"].invitation-artboard-with-photo .invitation-artboard-shade {
+  background: linear-gradient(180deg, var(--card-shade) 0%, transparent 50%, transparent 100%);
+}
+
+[data-template="warm-graduation"] .invitation-header {
+  position: absolute;
+  z-index: 1;
+  top: 8%;
+  left: 8%;
+  right: 8%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.2cqw;
+  color: var(--card-title);
+  text-align: center;
+  text-shadow: 0 0.48cqw 2.86cqw var(--card-shade);
+}
+
+[data-template="warm-graduation"] .invitation-kicker {
+  font-size: 3.2cqw;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+}
+
+[data-template="warm-graduation"] .invitation-graduate {
+  max-width: 100%;
+  margin: 0;
+  font-family: var(--card-font-title);
+  font-size: 7.7cqw;
+  font-weight: 700;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+[data-template="warm-graduation"] .invitation-school {
+  max-width: 100%;
+  margin: 0;
+  font-size: 3cqw;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+[data-template="warm-graduation"] .invitation-body {
+  position: absolute;
+  z-index: 2;
+  isolation: isolate;
+  inset: var(--warm-body-inset) 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.65cqw;
+  border-radius: 8cqw 8cqw 0 0;
+  background: var(--card-bg);
+  padding: 3.5% 8%;
+  text-align: center;
+}
+
+[data-template="warm-graduation"] .invitation-body > * {
+  position: relative;
+  z-index: 1;
+}
+
+[data-template="warm-graduation"] .invitation-accent {
+  width: 12%;
+  height: 0.24cqw;
+  flex: 0 0 auto;
+  background: var(--card-accent);
+}
+
+[data-template="warm-graduation"] .invitation-body-kicker {
+  margin: 0;
+  color: var(--card-accent);
+  font-family: var(--card-font-title);
+  font-size: 3.9cqw;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+[data-template="warm-graduation"] .invitation-recipient-label {
+  margin: 0;
+  color: var(--card-text);
+  font-size: 2.5cqw;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+[data-template="warm-graduation"] .invitation-recipient {
+  max-width: 100%;
+  margin: 0;
+  color: var(--card-text);
+  font-family: var(--card-font-title);
+  font-weight: 700;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+[data-template="warm-graduation"] .invitation-message {
+  max-width: 95%;
+  margin: 0;
+  color: var(--card-text);
+  font-size: 3cqw;
+  line-height: 1.4;
+}
+
+[data-template="warm-graduation"] .invitation-date-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  border: 0.24cqw solid var(--card-accent);
+  border-radius: 999px;
+  background: var(--card-bg);
+  padding: 1.1cqw 5.5cqw;
+}
+
+[data-template="warm-graduation"] .invitation-date-label {
+  color: var(--card-text);
+  font-size: 1.9cqw;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+
+[data-template="warm-graduation"] .invitation-date-value {
+  color: var(--card-text);
+  font-family: var(--card-font-title);
+  font-size: 4.3cqw;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+[data-template="warm-graduation"] .invitation-venue,
+[data-template="warm-graduation"] .invitation-contact {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  justify-content: center;
+  gap: 1.5cqw;
+  margin: 0;
+  color: var(--card-text);
+  font-size: 2.6cqw;
+  line-height: 1.35;
+}
+
+[data-template="warm-graduation"] .invitation-venue {
+  align-items: flex-start;
+}
+
+[data-template="warm-graduation"] .invitation-contact {
+  align-items: center;
+  gap: 0.7cqw;
+}
+
+[data-template="warm-graduation"] .invitation-venue + .invitation-contact {
+  margin-top: 0.8cqw;
+}
+
+[data-template="warm-graduation"] .invitation-venue-icon {
+  flex: 0 0 auto;
+  margin-top: 0.1em;
+  color: var(--card-accent);
+  width: 1em;
+  height: 1em;
+}
+
+[data-template="warm-graduation"] .invitation-contact-icon {
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--card-accent);
+  width: 1em;
+  height: 1em;
+}
+
+[data-template="warm-graduation"] .invitation-venue-text {
+  display: -webkit-box;
+  max-width: min(100%, 34ch);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  text-align: center;
+  text-overflow: ellipsis;
+}
+
+[data-template="warm-graduation"] .invitation-contact-text {
+  display: block;
+  min-width: 0;
+  max-width: min(100%, 34ch);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+}
+
+@layer components {
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-photo,
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-photo-default,
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-photo-shade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-photo {
+    z-index: 0;
+    object-fit: cover;
+    transform-origin: center;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-photo-default {
+    z-index: 0;
+    background:
+      radial-gradient(ellipse at 78% 20%, var(--card-bg), transparent 44%),
+      radial-gradient(ellipse at 12% 75%, var(--card-accent), transparent 46%),
+      linear-gradient(145deg, var(--card-accent), var(--card-shade) 56%, var(--card-bg));
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-photo-shade {
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--card-shade) 0%, transparent 64%);
+    opacity: var(--diagonal-photo-shade);
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-header {
+    position: absolute;
+    z-index: 3;
+    top: 7%;
+    display: flex;
+    width: 56%;
+    flex-direction: column;
+    gap: 2cqw;
+    color: var(--card-title);
+    text-shadow: 0 0.45cqw 2.8cqw var(--card-shade);
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-header-right {
+    left: 8%;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-header-left {
+    right: 8%;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-kicker {
+    font-size: 3.2cqw;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-graduate {
+    max-width: 100%;
+    margin: 0;
+    font-family: var(--card-font-title);
+    font-weight: 700;
+    line-height: 1.06;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-school {
+    max-width: 100%;
+    margin: 0;
+    font-size: 2.8cqw;
+    font-weight: 500;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-seam {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-seam line {
+    fill: none;
+    stroke: var(--card-accent);
+    stroke-width: 1.2;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-info {
+    position: absolute;
+    z-index: 4;
+    bottom: 3.5%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9cqw;
+    color: var(--card-text);
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-info-right {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-info-left {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-info-kicker {
+    color: var(--card-accent);
+    font-family: var(--card-font-title);
+    font-size: 3.1cqw;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-accent {
+    width: 14%;
+    height: 0.3cqw;
+    flex: 0 0 auto;
+    background: var(--card-accent);
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-recipient-label {
+    margin: 0;
+    font-size: 2.25cqw;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-recipient {
+    max-width: 100%;
+    margin: 0;
+    font-family: var(--card-font-title);
+    font-weight: 700;
+    line-height: 1.04;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-message {
+    max-width: 100%;
+    margin: 0;
+    font-size: 2.65cqw;
+    line-height: 1.24;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-date {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35cqw;
+    font-size: 2.25cqw;
+    line-height: 1.2;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-date span {
+    font-weight: 600;
+    letter-spacing: 0.12em;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-date strong {
+    font-family: var(--card-font-title);
+    font-size: 3cqw;
+    font-weight: 700;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-detail {
+    display: flex;
+    max-width: 100%;
+    align-items: flex-start;
+    gap: 1cqw;
+    font-size: 2.35cqw;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-info-right .diagonal-split-detail {
+    flex-direction: row-reverse;
+  }
+
+  .invitation-artboard[data-template="diagonal-split"] .diagonal-split-detail svg {
+    flex: 0 0 auto;
+    margin-top: 0.12em;
+    color: var(--card-accent);
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-photo,
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-photo-default,
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-photo-shade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-photo {
+    z-index: 0;
+    object-fit: cover;
+    transform-origin: center;
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-photo-default {
+    z-index: 0;
+    background:
+      radial-gradient(ellipse at 24% 20%, var(--card-bg), transparent 44%),
+      radial-gradient(ellipse at 18% 80%, var(--card-accent), transparent 46%),
+      linear-gradient(145deg, var(--card-accent), var(--card-shade) 56%, var(--card-bg));
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-photo-shade {
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(0deg, var(--card-shade) 0%, transparent 64%);
+    opacity: var(--landscape-photo-shade);
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-header {
+    position: absolute;
+    z-index: 3;
+    bottom: 5%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.4cqw;
+    color: var(--card-title);
+    text-shadow: 0 0.4cqw 2.6cqw var(--card-shade);
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-graduate {
+    max-width: 100%;
+    margin: 0;
+    font-family: var(--card-font-title);
+    font-weight: 700;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-school {
+    max-width: 100%;
+    margin: 0;
+    font-size: 2.25cqw;
+    font-weight: 500;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-seam {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-seam line {
+    fill: none;
+    stroke: var(--card-accent);
+    stroke-width: 1.2;
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-info {
+    position: absolute;
+    top: 5%;
+    bottom: 5%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1cqw;
+    color: var(--card-text);
+    text-align: center;
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-kicker {
+    color: var(--card-accent);
+    font-family: var(--card-font-title);
+    font-size: 3.1cqw;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-accent {
+    width: 15%;
+    height: 0.3cqw;
+    flex: 0 0 auto;
+    background: var(--card-accent);
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-recipient-label {
+    margin: 0;
+    font-size: 2.05cqw;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-recipient {
+    max-width: 100%;
+    margin: 0;
+    font-family: var(--card-font-title);
+    font-weight: 700;
+    line-height: 1.04;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-message {
+    max-width: 100%;
+    margin: 0;
+    font-size: 2.05cqw;
+    line-height: 1.2;
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-date {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25cqw;
+    font-size: 1.9cqw;
+    line-height: 1.15;
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-date span {
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-date strong {
+    font-family: var(--card-font-title);
+    font-size: 2.5cqw;
+    font-weight: 700;
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-detail {
+    display: flex;
+    max-width: 100%;
+    align-items: flex-start;
+    gap: 0.8cqw;
+    font-size: 1.9cqw;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="landscape-split"] .landscape-split-detail svg {
+    flex: 0 0 auto;
+    margin-top: 0.1em;
+    color: var(--card-accent);
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-kicker {
+    position: absolute;
+    z-index: 2;
+    top: 3.5%;
+    right: 8%;
+    left: 8%;
+    color: var(--card-text);
+    font-size: 2.8cqw;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-align: center;
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-photo,
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-photo-default,
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-photo-shade,
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-outline {
+    position: absolute;
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-photo {
+    z-index: 0;
+    object-fit: cover;
+    transform-origin: center;
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-photo-default {
+    z-index: 0;
+    background:
+      radial-gradient(ellipse at 50% 20%, var(--card-bg), transparent 48%),
+      linear-gradient(160deg, var(--card-accent), var(--card-shade) 54%, var(--card-bg));
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-photo-shade {
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(0deg, var(--card-shade) 0%, transparent 58%);
+    opacity: var(--arch-photo-shade);
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-outline {
+    z-index: 2;
+    border-style: solid;
+    border-color: var(--card-accent);
+    pointer-events: none;
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-header {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5cqw;
+    color: var(--card-title);
+    text-align: center;
+    text-shadow: 0 0.4cqw 2.5cqw var(--card-shade);
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-graduate {
+    max-width: 100%;
+    margin: 0;
+    font-family: var(--card-font-title);
+    font-weight: 700;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-school {
+    max-width: 100%;
+    margin: 0;
+    font-size: 2.3cqw;
+    font-weight: 500;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-info {
+    position: absolute;
+    top: 60%;
+    right: 7%;
+    bottom: 3.5%;
+    left: 7%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8cqw;
+    color: var(--card-text);
+    text-align: center;
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-event-kicker {
+    color: var(--card-accent);
+    font-family: var(--card-font-title);
+    font-size: 3.1cqw;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-accent {
+    width: 14%;
+    height: 0.3cqw;
+    flex: 0 0 auto;
+    background: var(--card-accent);
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-recipient-label {
+    margin: 0;
+    font-size: 2.25cqw;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-recipient {
+    max-width: 100%;
+    margin: 0;
+    font-family: var(--card-font-title);
+    font-weight: 700;
+    line-height: 1.04;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-message {
+    max-width: 100%;
+    margin: 0;
+    font-size: 2.5cqw;
+    line-height: 1.2;
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-date {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3cqw;
+    font-size: 2.2cqw;
+    line-height: 1.15;
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-date span {
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-date strong {
+    font-family: var(--card-font-title);
+    font-size: 2.8cqw;
+    font-weight: 700;
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-detail {
+    display: flex;
+    max-width: 100%;
+    align-items: flex-start;
+    gap: 0.8cqw;
+    font-size: 2.2cqw;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="arch-frame"] .arch-frame-detail svg {
+    flex: 0 0 auto;
+    margin-top: 0.1em;
+    color: var(--card-accent);
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-photo,
+  .invitation-artboard[data-template="floating-card"] .floating-card-photo-default,
+  .invitation-artboard[data-template="floating-card"] .floating-card-photo-shade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-photo {
+    z-index: 0;
+    object-fit: cover;
+    transform-origin: center;
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-photo-default {
+    z-index: 0;
+    background:
+      radial-gradient(ellipse at 74% 18%, var(--card-bg), transparent 44%),
+      radial-gradient(ellipse at 18% 82%, var(--card-accent), transparent 48%),
+      linear-gradient(145deg, var(--card-accent), var(--card-shade) 52%, var(--card-bg));
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-photo-shade {
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 24%, var(--card-shade) 78%);
+    opacity: var(--floating-photo-shade);
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-header {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 1.5cqw;
+    color: var(--card-title);
+    text-shadow: 0 0.45cqw 2.8cqw var(--card-shade);
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-graduate {
+    max-width: 100%;
+    margin: 0;
+    font-family: var(--card-font-title);
+    font-weight: 700;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-school {
+    max-width: 100%;
+    margin: 0;
+    font-size: 2.7cqw;
+    font-weight: 500;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-panel {
+    position: absolute;
+    z-index: 3;
+    border-style: solid;
+    border-color: var(--card-accent);
+    background: var(--card-bg);
+    color: var(--card-text);
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-date-pill {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 50%;
+    display: flex;
+    min-width: 36%;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4cqw;
+    transform: translate(-50%, -50%);
+    border: 0.25cqw solid var(--card-accent);
+    border-radius: 999cqw;
+    background: var(--card-bg);
+    padding: 1.1cqw 3.2cqw;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-date-pill span {
+    font-size: 1.9cqw;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-date-pill strong {
+    font-family: var(--card-font-title);
+    font-size: 2.9cqw;
+    line-height: 1.05;
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-content {
+    position: absolute;
+    inset: 7cqw 6cqw 3cqw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9cqw;
+    text-align: center;
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-kicker {
+    color: var(--card-accent);
+    font-family: var(--card-font-title);
+    font-size: 2.8cqw;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-accent {
+    width: 14%;
+    height: 0.3cqw;
+    flex: 0 0 auto;
+    background: var(--card-accent);
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-recipient-label {
+    margin: 0;
+    font-size: 2.05cqw;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-recipient,
+  .invitation-artboard[data-template="floating-card"] .floating-card-message {
+    max-width: 100%;
+    margin: 0;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-recipient {
+    font-family: var(--card-font-title);
+    font-weight: 700;
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-detail {
+    display: flex;
+    max-width: 100%;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.8cqw;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="floating-card"] .floating-card-detail svg {
+    flex: 0 0 auto;
+    margin-top: 0.1em;
+    color: var(--card-accent);
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-definitions {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-photo,
+  .invitation-artboard[data-template="curve-split"] .curve-split-photo-default,
+  .invitation-artboard[data-template="curve-split"] .curve-split-photo-shade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-photo {
+    z-index: 0;
+    object-fit: cover;
+    transform-origin: center;
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-photo-default {
+    z-index: 0;
+    background:
+      radial-gradient(ellipse at 18% 22%, var(--card-bg), transparent 46%),
+      radial-gradient(ellipse at 20% 82%, var(--card-accent), transparent 46%),
+      linear-gradient(145deg, var(--card-accent), var(--card-shade) 54%, var(--card-bg));
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-photo-shade {
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(0deg, var(--card-shade) 0%, transparent 60%);
+    opacity: var(--curve-photo-shade);
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-header {
+    position: absolute;
+    z-index: 3;
+    bottom: 4.5%;
+    left: 6%;
+    display: flex;
+    width: 40%;
+    flex-direction: column;
+    gap: 1.4cqw;
+    color: var(--card-title);
+    text-shadow: 0 0.4cqw 2.6cqw var(--card-shade);
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-graduate {
+    max-width: 100%;
+    margin: 0;
+    font-family: var(--card-font-title);
+    font-weight: 700;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-school {
+    max-width: 100%;
+    margin: 0;
+    font-size: 2.15cqw;
+    font-weight: 500;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-seam {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-seam path {
+    fill: none;
+    stroke: var(--card-accent);
+    stroke-width: 1.2;
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-info {
+    position: absolute;
+    z-index: 4;
+    top: 4%;
+    bottom: 4%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7cqw;
+    color: var(--card-text);
+    text-align: center;
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-kicker {
+    color: var(--card-accent);
+    font-family: var(--card-font-title);
+    font-size: 3cqw;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-accent {
+    width: 18%;
+    height: 0.3cqw;
+    flex: 0 0 auto;
+    background: var(--card-accent);
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-recipient-label {
+    margin: 0;
+    font-size: 1.95cqw;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-recipient {
+    max-width: 100%;
+    margin: 0;
+    font-family: var(--card-font-title);
+    font-weight: 700;
+    line-height: 1.02;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-message {
+    max-width: 100%;
+    margin: 0;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-date {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2cqw;
+    font-size: 1.8cqw;
+    line-height: 1.1;
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-date span {
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-date strong {
+    font-family: var(--card-font-title);
+    font-size: 2.4cqw;
+    font-weight: 700;
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-detail {
+    display: flex;
+    max-width: 100%;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.6cqw;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+  }
+
+  .invitation-artboard[data-template="curve-split"] .curve-split-detail svg {
+    flex: 0 0 auto;
+    margin-top: 0.08em;
+    color: var(--card-accent);
+  }
+}
+

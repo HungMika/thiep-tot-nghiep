@@ -1,24 +1,15 @@
 import type { Metadata } from "next"
-import { Playfair_Display, Be_Vietnam_Pro } from "next/font/google"
 import { Toaster } from "sonner"
+import { getCardFont } from "@/features/invitation-maker/config/card-fonts"
 import "./globals.css"
+import "@/features/invitation-maker/templates/template-styles.css"
 
-const playfair = Playfair_Display({
-  subsets: ["vietnamese"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-playfair",
-})
-
-const beVietnam = Be_Vietnam_Pro({
-  subsets: ["vietnamese"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-be-vietnam",
-})
+const playfair = getCardFont("playfair-display").nextFont
+const beVietnam = getCardFont("be-vietnam-pro").nextFont
 
 export const metadata: Metadata = {
   title: "Tạo thiệp mời tốt nghiệp",
-  description: "Tạo thiệp mời tốt nghiệp cá nhân hóa và tải ảnh PNG ngay trên trình duyệt.",
+  description: "Tạo thiệp mời tốt nghiệp cá nhân hóa và tải tệp PNG hoặc PDF ngay trên trình duyệt.",
 }
 
 export default function RootLayout({

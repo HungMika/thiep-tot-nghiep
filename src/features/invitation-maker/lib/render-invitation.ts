@@ -1,80 +1,174 @@
-import { getFontEmbedCSS, toPng } from "html-to-image"
-import { CARD_FONTS } from "../config/card-style"
+import { getFontEmbedCSS, toBlob } from "html-to-image"
+import type { CardStyle } from "../domain/types"
+import { getCardFont } from "../config/card-fonts"
+
+export type InvitationRenderErrorKind = "background" | "font" | "image" | "capture"
+
+export class InvitationRenderError extends Error {
+  readonly kind: InvitationRenderErrorKind
+  readonly cause: unknown
+
+  constructor(kind: InvitationRenderErrorKind, cause: unknown) {
+    super("INVITATION_RENDER_FAILED")
+    this.name = "InvitationRenderError"
+    this.kind = kind
+    this.cause = cause
+  }
+}
+
+export async function blobToDataUrl(blob: Blob, signal: AbortSignal): Promise<string> {
+  throwIfAborted(signal)
+
+  try {
+    return await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      const cleanup = () => signal.removeEventListener("abort", handleAbort)
+      const handleAbort = () => {
+        reader.abort()
+        cleanup()
+        reject(createAbortError())
+      }
+
+      reader.onload = () => {
+        cleanup()
+        if (typeof reader.result === "string") resolve(reader.result)
+        else reject(new Error("Không thể chuẩn bị ảnh nền để xuất."))
+      }
+      reader.onerror = () => {
+        cleanup()
+        reject(reader.error ?? new Error("Không thể đọc ảnh nền đã chọn."))
+      }
+      reader.onabort = () => {
+        cleanup()
+        reject(createAbortError())
+      }
+
+      signal.addEventListener("abort", handleAbort, { once: true })
+      reader.readAsDataURL(blob)
+    })
+  } catch (cause) {
+    if (isAbortError(cause)) throw cause
+    throw new InvitationRenderError("background", cause)
+  }
+}
+
+export async function createFontEmbedCss(
+  element: HTMLElement,
+  cardStyle: CardStyle,
+  signal: AbortSignal
+): Promise<string> {
+  try {
+    throwIfAborted(signal)
+    await waitForAbort(document.fonts.ready, signal)
+
+    const titleFont = getCardFont(cardStyle.titleFontId)
+    const bodyFont = getCardFont(cardStyle.bodyFontId)
+    const [titleFaces, bodyFaces] = await waitForAbort(Promise.all([
+      document.fonts.load(`700 32px ${titleFont.nextFont.style.fontFamily}`, titleFont.sample),
+      document.fonts.load(`400 16px ${bodyFont.nextFont.style.fontFamily}`, bodyFont.sample),
+    ]), signal)
+    if (titleFaces.length === 0 || bodyFaces.length === 0) {
+      throw new Error("Không thể tải đủ bộ chữ tiếng Việt cho mẫu thiệp.")
+    }
+
+    await waitForAbort(document.fonts.ready, signal)
+    return await waitForAbort(getFontEmbedCSS(element), signal)
+  } catch (cause) {
+    if (isAbortError(cause)) throw cause
+    throw new InvitationRenderError("font", cause)
+  }
+}
 
 export async function renderInvitationPng(
   element: HTMLElement,
-  pixelRatio: number
+  pixelRatio: number,
+  fontEmbedCSS: string,
+  backgroundColor: string,
+  signal: AbortSignal
 ): Promise<Blob> {
-  await document.fonts.ready
-  const titleElement = element.querySelector(".invitation-graduate")
-  if (!titleElement) throw new Error("Không tìm thấy tên trên mẫu thiệp.")
-
-  const vietnameseSample = CARD_FONTS[0].sample
-  const titleFontFamily = getComputedStyle(titleElement).fontFamily
-  const bodyFontFamily = getComputedStyle(element).fontFamily
-  const [titleFaces, bodyFaces] = await Promise.all([
-    document.fonts.load(`700 32px ${titleFontFamily}`, vietnameseSample),
-    document.fonts.load(`400 16px ${bodyFontFamily}`, vietnameseSample),
-  ])
-  if (titleFaces.length === 0 || bodyFaces.length === 0) {
-    throw new Error("Không thể tải đủ bộ chữ tiếng Việt cho mẫu thiệp.")
-  }
-  await document.fonts.ready
-
-  const restoreImageSources = await inlineBlobImages(element)
+  throwIfAborted(signal)
   try {
     const images = Array.from(element.querySelectorAll("img"))
-    await Promise.all(images.map((image) => image.decode()))
+    await waitForAbort(Promise.all(images.map((image) => image.decode())), signal)
+  } catch (cause) {
+    if (isAbortError(cause)) throw cause
+    throw new InvitationRenderError("image", cause)
+  }
 
-    const fontEmbedCSS = await getFontEmbedCSS(element)
-    const dataUrl = await toPng(element, {
+  throwIfAborted(signal)
+  try {
+    const blob = await toBlob(element, {
       pixelRatio,
-      cacheBust: true,
-      backgroundColor: getComputedStyle(element).backgroundColor,
+      backgroundColor,
       fontEmbedCSS,
     })
-    const response = await fetch(dataUrl)
-    const blob = await response.blob()
-
-    if (blob.type !== "image/png") {
+    throwIfAborted(signal)
+    if (!blob || blob.type !== "image/png") {
       throw new Error("Không thể tạo tệp PNG từ mẫu thiệp.")
     }
-
     return blob
-  } finally {
-    restoreImageSources()
+  } catch (cause) {
+    if (isAbortError(cause)) throw cause
+    throw new InvitationRenderError("capture", cause)
   }
 }
 
-async function inlineBlobImages(element: HTMLElement): Promise<() => void> {
-  const images = Array.from(element.querySelectorAll<HTMLImageElement>("img"))
-    .filter((image) => image.src.startsWith("blob:"))
-  const originalSources = images.map((image) => image.src)
-  const restore = () => images.forEach((image, index) => { image.src = originalSources[index] })
+export function waitForTemplateFit(element: HTMLElement, signal: AbortSignal): Promise<void> {
+  throwIfAborted(signal)
+  if (element.dataset.fitReady !== "false") return Promise.resolve()
 
-  try {
-    for (const image of images) {
-      const response = await fetch(image.src)
-      if (!response.ok) throw new Error("Không thể đọc ảnh nền đã chọn.")
-      image.src = await readBlobAsDataUrl(await response.blob())
-      await image.decode()
+  return new Promise<void>((resolve, reject) => {
+    const observer = new MutationObserver(() => {
+      if (element.dataset.fitReady === "false") return
+      cleanup()
+      resolve()
+    })
+    const handleAbort = () => {
+      cleanup()
+      reject(createAbortError())
     }
-  } catch (error) {
-    restore()
-    throw error
-  }
-
-  return restore
-}
-
-function readBlobAsDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      if (typeof reader.result === "string") resolve(reader.result)
-      else reject(new Error("Không thể chuẩn bị ảnh nền để xuất."))
+    const cleanup = () => {
+      observer.disconnect()
+      signal.removeEventListener("abort", handleAbort)
     }
-    reader.onerror = () => reject(new Error("Không thể chuẩn bị ảnh nền để xuất."))
-    reader.readAsDataURL(blob)
+
+    observer.observe(element, { attributes: true, attributeFilter: ["data-fit-ready"] })
+    signal.addEventListener("abort", handleAbort, { once: true })
   })
+}
+
+export function isAbortError(error: unknown): boolean {
+  return error instanceof DOMException && error.name === "AbortError"
+}
+
+export function throwIfAborted(signal: AbortSignal): void {
+  if (signal.aborted) throw createAbortError()
+}
+
+function waitForAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) return Promise.reject(createAbortError())
+
+  return new Promise<T>((resolve, reject) => {
+    const cleanup = () => signal.removeEventListener("abort", handleAbort)
+    const handleAbort = () => {
+      cleanup()
+      reject(createAbortError())
+    }
+
+    signal.addEventListener("abort", handleAbort, { once: true })
+    promise.then(
+      (value) => {
+        cleanup()
+        resolve(value)
+      },
+      (error: unknown) => {
+        cleanup()
+        reject(error)
+      }
+    )
+  })
+}
+
+function createAbortError(): DOMException {
+  return new DOMException("The operation was aborted.", "AbortError")
 }

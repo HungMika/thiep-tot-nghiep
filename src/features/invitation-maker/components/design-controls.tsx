@@ -9,14 +9,17 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { getContrastRatio } from "../domain/color-contrast"
-import type { CardColorRole, CardFontId, CardStyle } from "../domain/types"
-import { CARD_COLOR_SWATCHES, CARD_FONTS, CARD_THEME_PRESETS, DEFAULT_CARD_STYLE } from "../config/card-style"
-import { CARD_FONT_VARIABLE_CLASSES } from "../config/card-fonts"
+import { getContrastRatio, isLightColor } from "../domain/color-contrast"
+import type { CardColorRole, CardStyle, TemplateDefinition } from "../domain/types"
+import { CARD_COLOR_SWATCHES, CARD_THEME_PRESETS } from "../config/card-style"
+import { CARD_FONTS, getCardFont } from "../config/card-fonts"
+import type { CardFontId } from "../config/card-fonts"
 
 type DesignControlsProps = {
   cardStyle: CardStyle
+  contrastPairs: TemplateDefinition["contrastPairs"]
   disabled: boolean
+  stepNumber: number
   onChange: (style: CardStyle) => void
   onReset: () => void
 }
@@ -29,9 +32,13 @@ const COLOR_ROLES: { id: CardColorRole; label: string }[] = [
   { id: "photoOverlay", label: "Màu lớp phủ ảnh" },
 ]
 
-export function DesignControls({ cardStyle, disabled, onChange, onReset }: DesignControlsProps) {
-  const contrastRatio = getContrastRatio(cardStyle.colors.bodyText, cardStyle.colors.background)
-  const bodyBlend = cardStyle.bodyBlend ?? DEFAULT_CARD_STYLE.bodyBlend
+export function DesignControls({ cardStyle, contrastPairs, disabled, stepNumber, onChange, onReset }: DesignControlsProps) {
+  const contrastWarnings = contrastPairs
+    .map((pair) => ({
+      label: pair.label,
+      ratio: getContrastRatio(cardStyle.colors[pair.foreground], cardStyle.colors[pair.background]),
+    }))
+    .filter((pair) => pair.ratio < 4.5)
 
   function selectPreset(presetId: string) {
     const preset = CARD_THEME_PRESETS.find((item) => item.presetId === presetId)
@@ -41,8 +48,6 @@ export function DesignControls({ cardStyle, disabled, onChange, onReset }: Desig
       titleFontId: preset.titleFontId,
       bodyFontId: preset.bodyFontId,
       colors: { ...preset.colors },
-      shadeOpacity: preset.shadeOpacity,
-      bodyBlend: { ...preset.bodyBlend },
     })
   }
 
@@ -58,24 +63,12 @@ export function DesignControls({ cardStyle, disabled, onChange, onReset }: Desig
     })
   }
 
-  function updateShadeOpacity(value: number) {
-    onChange({ ...cardStyle, presetId: "custom", shadeOpacity: value })
-  }
-
-  function updateBodyBlend(role: "bodyEdgeBlur" | "bodyEdgeFade", value: number) {
-    onChange({
-      ...cardStyle,
-      presetId: "custom",
-      bodyBlend: { ...bodyBlend, [role]: value },
-    })
-  }
-
   return (
     <section className="maker-panel">
       <div className="maker-section-heading">
         <span className="maker-section-icon"><Palette size={18} /></span>
         <div>
-          <p className="maker-eyebrow">BƯỚC 3 · TÙY CHỈNH GIAO DIỆN</p>
+          <p className="maker-eyebrow">BƯỚC {stepNumber} · TÙY CHỈNH GIAO DIỆN</p>
           <h2>Phong cách tấm thiệp</h2>
         </div>
       </div>
@@ -87,7 +80,7 @@ export function DesignControls({ cardStyle, disabled, onChange, onReset }: Desig
             <button
               key={preset.presetId}
               type="button"
-              className={`min-w-0 rounded-xl border p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9B6843] ${cardStyle.presetId === preset.presetId ? "border-[#B7794E] bg-[#FFF8F0]" : "border-[#E8D9C7] bg-white hover:bg-[#FFFCF8]"}`}
+              className={`min-w-0 rounded-xl border p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--maker-accent-deep)] ${cardStyle.presetId === preset.presetId ? "border-[var(--maker-accent-selected)] bg-[var(--maker-surface-selected)]" : "border-[var(--maker-border)] bg-[var(--maker-white)] hover:bg-[var(--maker-surface-soft)]"}`}
               aria-pressed={cardStyle.presetId === preset.presetId}
               onClick={() => selectPreset(preset.presetId)}
             >
@@ -98,7 +91,7 @@ export function DesignControls({ cardStyle, disabled, onChange, onReset }: Desig
                 <span className="flex-1" style={{ backgroundColor: preset.colors.bodyText }} />
                 <span className="flex-1" style={{ backgroundColor: preset.colors.photoOverlay }} />
               </span>
-              <span className="block truncate text-xs font-semibold text-[#574332]">{preset.name}</span>
+              <span className="block truncate text-xs font-semibold text-[var(--maker-ink-soft)]">{preset.name}</span>
             </button>
           ))}
         </div>
@@ -129,18 +122,18 @@ export function DesignControls({ cardStyle, disabled, onChange, onReset }: Desig
                   <button
                     key={swatch.hex}
                     type="button"
-                    className={`flex size-10 shrink-0 items-center justify-center rounded-lg border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9B6843] ${selected ? "border-[#493528] ring-2 ring-[#D3AF8C]" : "border-white ring-1 ring-[#D9CABC]"}`}
+                    className={`flex size-10 shrink-0 items-center justify-center rounded-lg border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--maker-accent-deep)] ${selected ? "border-[var(--maker-ink)] ring-2 ring-[var(--maker-accent-ring)]" : "border-[var(--maker-white)] ring-1 ring-[var(--maker-border-ring)]"}`}
                     style={{ backgroundColor: swatch.hex }}
                     aria-label={`${swatch.name}, mã màu ${swatch.hex}`}
                     aria-pressed={selected}
                     title={`${swatch.name} · ${swatch.hex}`}
                     onClick={() => updateColor(role.id, swatch.hex)}
                   >
-                    {selected && <Check size={17} aria-hidden="true" className={isLightColor(swatch.hex) ? "text-[#493528]" : "text-white"} />}
+                    {selected && <Check size={17} aria-hidden="true" className={isLightColor(swatch.hex) ? "text-[var(--maker-ink)]" : "text-white"} />}
                   </button>
                 )
               })}
-              <label className="relative flex h-10 min-w-22 cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-[#B9A38F] bg-white px-2 text-[#574332] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#9B6843]">
+              <label className="relative flex h-10 min-w-22 cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-[var(--maker-border-focus)] bg-white px-2 text-[var(--maker-ink-soft)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--maker-accent-deep)]">
                 <input
                   type="color"
                   value={cardStyle.colors[role.id]}
@@ -159,64 +152,14 @@ export function DesignControls({ cardStyle, disabled, onChange, onReset }: Desig
         ))}
       </div>
 
-      <label className="mt-5 grid grid-cols-[minmax(0,1fr)_52px] items-center gap-3 text-xs text-[#765E4C]">
-        <span>
-          <span className="mb-1 block font-semibold">Độ đậm lớp phủ</span>
-          <input
-            type="range"
-            min={0}
-            max={80}
-            step={1}
-            value={cardStyle.shadeOpacity}
-            disabled={disabled}
-            onChange={(event) => updateShadeOpacity(Number(event.target.value))}
-            className="h-2 w-full cursor-pointer accent-[#BD8152] disabled:cursor-not-allowed"
-            aria-label="Độ đậm lớp phủ ảnh"
-          />
-        </span>
-        <span className="text-right font-medium tabular-nums">{cardStyle.shadeOpacity}%</span>
-      </label>
-
-      <label className="mt-4 grid grid-cols-[minmax(0,1fr)_52px] items-center gap-3 text-xs text-[#765E4C]">
-        <span>
-          <span className="mb-1 block font-semibold">Làm mờ viền khối nội dung</span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={1}
-            value={bodyBlend.bodyEdgeBlur}
-            disabled={disabled}
-            onChange={(event) => updateBodyBlend("bodyEdgeBlur", Number(event.target.value))}
-            className="h-2 w-full cursor-pointer accent-[#BD8152] disabled:cursor-not-allowed"
-            aria-label="Làm mờ viền khối nội dung"
-          />
-        </span>
-        <span className="text-right font-medium tabular-nums">{bodyBlend.bodyEdgeBlur}</span>
-      </label>
-
-      <label className="mt-4 grid grid-cols-[minmax(0,1fr)_52px] items-center gap-3 text-xs text-[#765E4C]">
-        <span>
-          <span className="mb-1 block font-semibold">Độ hòa viền vào ảnh</span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={1}
-            value={bodyBlend.bodyEdgeFade}
-            disabled={disabled}
-            onChange={(event) => updateBodyBlend("bodyEdgeFade", Number(event.target.value))}
-            className="h-2 w-full cursor-pointer accent-[#BD8152] disabled:cursor-not-allowed"
-            aria-label="Độ hòa viền vào ảnh"
-          />
-        </span>
-        <span className="text-right font-medium tabular-nums">{bodyBlend.bodyEdgeFade}%</span>
-      </label>
-
-      {contrastRatio < 4.5 && (
-        <p className="mt-3 rounded-lg border border-[#E9D5AE] bg-[#FFF9E9] px-3 py-2 text-xs leading-5 text-[#725214]" role="status" aria-live="polite">
-          Độ tương phản giữa chữ nội dung và nền là {contrastRatio.toFixed(1)}:1. Hãy chọn màu đậm hơn để chữ dễ đọc.
-        </p>
+      {contrastWarnings.length > 0 && (
+        <ul className="mt-3 space-y-2 rounded-lg border border-[var(--maker-border-warning)] bg-[var(--maker-surface-warning)] px-3 py-2 text-xs leading-5 text-[var(--maker-text-warning)]" role="status" aria-live="polite">
+          {contrastWarnings.map((warning) => (
+            <li key={warning.label}>
+              Độ tương phản giữa {warning.label} là {warning.ratio.toFixed(1)}:1. Hãy chọn màu dễ đọc hơn.
+            </li>
+          ))}
+        </ul>
       )}
 
       <Button type="button" variant="outline" className="mt-5 w-full" disabled={disabled} onClick={onReset}>
@@ -234,7 +177,7 @@ type FontDropdownProps = {
 }
 
 function FontDropdown({ label, value, disabled, onChange }: FontDropdownProps) {
-  const selectedFont = CARD_FONTS.find((font) => font.id === value) ?? CARD_FONTS[0]
+  const selectedFont = getCardFont(value)
 
   return (
     <div className="mt-5 min-w-0">
@@ -249,17 +192,17 @@ function FontDropdown({ label, value, disabled, onChange }: FontDropdownProps) {
             aria-label={label}
           >
             <span
-              className={`${CARD_FONT_VARIABLE_CLASSES[selectedFont.id]} min-w-0 truncate`}
+              className={`${selectedFont.nextFont.variable} min-w-0 truncate`}
               style={{ fontFamily: `var(${selectedFont.cssVar}), Georgia, serif` }}
             >
               {selectedFont.label}
             </span>
-            <ChevronDown size={16} aria-hidden="true" className="shrink-0 text-[#8B705C]" />
+            <ChevronDown size={16} aria-hidden="true" className="shrink-0 text-[var(--maker-text-muted-soft)]" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
-          className="max-h-64 w-(--radix-dropdown-menu-trigger-width) max-w-[calc(100vw-2rem)] overflow-x-hidden overflow-y-auto rounded-xl border border-[#E8D9C7] bg-[#FFFCF8] p-1.5 text-[#493528] shadow-xl"
+          className="max-h-64 w-(--radix-dropdown-menu-trigger-width) max-w-[calc(100vw-2rem)] overflow-x-hidden overflow-y-auto rounded-xl border border-[var(--maker-border)] bg-[var(--maker-surface-soft)] p-1.5 text-[var(--maker-ink)] shadow-xl"
         >
           <DropdownMenuRadioGroup
             value={value}
@@ -273,9 +216,9 @@ function FontDropdown({ label, value, disabled, onChange }: FontDropdownProps) {
               <DropdownMenuRadioItem
                 key={font.id}
                 value={font.id}
-                className="h-auto min-h-11 min-w-0 items-start rounded-lg py-2 pl-2 pr-8 text-[#493528] focus:bg-[#F8EEE2] focus:text-[#493528] data-[state=checked]:bg-[#FFF8F0]"
+                className="h-auto min-h-11 min-w-0 items-start rounded-lg py-2 pl-2 pr-8 text-[var(--maker-ink)] focus:bg-[var(--maker-surface-cream)] focus:text-[var(--maker-ink)] data-[state=checked]:bg-[var(--maker-surface-selected)]"
               >
-                <span className={`${CARD_FONT_VARIABLE_CLASSES[font.id]} block min-w-0 flex-1 whitespace-normal`}>
+                <span className={`${font.nextFont.variable} block min-w-0 flex-1 whitespace-normal`}>
                   <span
                     className="block wrap-break-word text-sm font-semibold"
                     style={{ fontFamily: `var(${font.cssVar}), Georgia, serif` }}
@@ -283,7 +226,7 @@ function FontDropdown({ label, value, disabled, onChange }: FontDropdownProps) {
                     {font.label}
                   </span>
                   <span
-                    className="block whitespace-normal wrap-break-word text-xs leading-5 text-[#765E4C]"
+                    className="block whitespace-normal wrap-break-word text-xs leading-5 text-[var(--maker-text-muted-deep)]"
                     style={{ fontFamily: `var(${font.cssVar}), Georgia, serif` }}
                   >
                     {font.sample}
@@ -300,8 +243,4 @@ function FontDropdown({ label, value, disabled, onChange }: FontDropdownProps) {
 
 function isCustomColor(role: CardColorRole, style: CardStyle): boolean {
   return !CARD_COLOR_SWATCHES[role].some((swatch) => swatch.hex.toLowerCase() === style.colors[role].toLowerCase())
-}
-
-function isLightColor(color: string): boolean {
-  return getContrastRatio(color, "#000000") > 10
 }

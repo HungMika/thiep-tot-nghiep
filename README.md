@@ -23,10 +23,10 @@ pnpm build
 
 ## Cách ứng dụng hoạt động
 
-- Nhập tên người tốt nghiệp, ngày tổ chức, cùng các thông tin tùy chọn như trường, địa điểm và liên kết Google Maps.
+- Nhập tên người tốt nghiệp, ngày tổ chức, cùng các thông tin tùy chọn như trường, địa điểm và liên hệ.
 - Ngày được nhập dưới dạng `YYYY-MM-DD` và hiển thị trên thiệp theo dạng `DD/MM/YYYY`; đây là nội dung tĩnh, không có giờ hoặc đếm ngược.
 - Có thể tải ảnh PNG, JPG/JPEG hoặc WebP tối đa 15 MB lên làm nền. Ảnh được đọc, xử lý và dùng để tạo thiệp ngay trên thiết bị; quy trình này không tải ảnh lên máy chủ.
-- Điều chỉnh vị trí và độ phóng đại ảnh, xem trước thiệp, rồi tạo tối đa 10 ảnh PNG. Nếu một ảnh bị lỗi, các ảnh tạo thành công vẫn có thể tải xuống.
+- Điều chỉnh vị trí và độ phóng đại ảnh, xem trước thiệp, rồi tạo tối đa 10 ảnh PNG. Có thể tải từng ảnh PNG/PDF hoặc tải các ảnh tạo thành công dưới dạng ZIP.
 - Thiệp được dựng bằng cùng một mẫu DOM cho phần xem trước và xuất ảnh. Kích thước PNG được cấu hình là 1260 × 1890 px; ZIP được tạo trong trình duyệt.
 
 Ứng dụng không yêu cầu tài khoản và không lưu dự án sau khi đóng hoặc tải lại trang.

@@ -1,0 +1,45 @@
+export type CurveGeometryInput = {
+  curveDepth: number
+  width: number
+  height: number
+}
+
+export type CurveGeometry = {
+  width: number
+  height: number
+  curveDepth: number
+  midpointX: number
+  controlX: number
+  maxControlX: number
+  photoPath: string
+  seamPath: string
+  photoClipPath: string
+}
+
+const INFO_WIDTH = 164
+const SAFE_GAP = 12
+
+export function curveGeometry(input: CurveGeometryInput): CurveGeometry {
+  const width = finiteAtLeastOne(input.width)
+  const height = finiteAtLeastOne(input.height)
+  const midpointX = width / 2
+  const maxDepth = Math.max(0, width - midpointX - INFO_WIDTH - SAFE_GAP)
+  const curveDepth = clampFinite(input.curveDepth, 75, 0, Math.min(120, maxDepth))
+  const controlX = midpointX + curveDepth
+  const upperControlY = height * (150 / 540)
+  const lowerControlY = height * (390 / 540)
+  const photoPath = `M 0 0 H ${midpointX} C ${controlX} ${upperControlY} ${controlX} ${lowerControlY} ${midpointX} ${height} H 0 Z`
+  const seamPath = `M ${midpointX} 0 C ${controlX} ${upperControlY} ${controlX} ${lowerControlY} ${midpointX} ${height}`
+  const photoClipPath = `M 0 0 H ${midpointX / width} C ${controlX / width} ${upperControlY / height} ${controlX / width} ${lowerControlY / height} ${midpointX / width} 1 H 0 Z`
+
+  return { width, height, curveDepth, midpointX, controlX, maxControlX: controlX, photoPath, seamPath, photoClipPath }
+}
+
+function finiteAtLeastOne(value: number): number {
+  return Number.isFinite(value) ? Math.max(1, value) : 1
+}
+
+function clampFinite(value: number, fallback: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) return fallback
+  return Math.min(max, Math.max(min, value))
+}

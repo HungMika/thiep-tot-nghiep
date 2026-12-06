@@ -1,3 +1,5 @@
+import type { CardFontId } from "../config/card-fonts"
+
 export type Recipient = {
   id: string
   name: string
@@ -5,9 +7,9 @@ export type Recipient = {
 
 export type EventDetails = {
   graduateName: string
-  schoolName?: string
-  venue?: string
-  contact?: string
+  schoolName: string
+  venue: string
+  contact: string
   eventDate: string
 }
 
@@ -16,38 +18,59 @@ export type BackgroundSettings = {
   positionY: number
   zoom: number
   blur: number
-  edgeFade: number
 }
 
-export type CardFontId =
-  | "playfair-display"
-  | "lora"
-  | "cormorant-garamond"
-  | "merriweather"
-  | "be-vietnam-pro"
-  | "montserrat"
-  | "dancing-script"
-  | "quicksand"
+export type TemplateId =
+  | "warm-graduation"
+  | "diagonal-split"
+  | "landscape-split"
+  | "arch-frame"
+  | "floating-card"
+  | "curve-split"
+
+export type TemplateOptions = Record<string, number | string>
+
+export type TemplateOptionRange = {
+  key: string
+  label: string
+  type: "range"
+  min: number
+  max: number
+  step: number
+  default: number
+  unit: string
+}
+
+export type TemplateOptionSelect = {
+  key: string
+  label: string
+  type: "select"
+  options: readonly { value: string; label: string }[]
+  default: string
+}
+
+export type TemplateOptionSpec = TemplateOptionRange | TemplateOptionSelect
 
 export type CardColorRole = "background" | "accent" | "titleText" | "bodyText" | "photoOverlay"
 
 export type CardColors = Record<CardColorRole, string>
+
+export type CardContrastPair = {
+  foreground: CardColorRole
+  background: CardColorRole
+  label: string
+}
 
 export type CardStyle = {
   presetId: string
   titleFontId: CardFontId
   bodyFontId: CardFontId
   colors: CardColors
-  shadeOpacity: number
-  bodyBlend: {
-    bodyEdgeBlur: number
-    bodyEdgeFade: number
-  }
 }
 
 export type InvitationProject = {
-  id: string
-  templateId: string
+  templateId: TemplateId
+  templateOptions: Partial<Record<TemplateId, TemplateOptions>>
   event: EventDetails
   backgroundSettings: BackgroundSettings
   cardStyle: CardStyle
@@ -55,12 +78,38 @@ export type InvitationProject = {
 }
 
 export type TemplateDefinition = {
-  id: string
+  id: TemplateId
   name: string
   description: string
-  width: number
-  height: number
-  pixelRatio: number
+  size: { width: number; height: number; pixelRatio: number }
+  printSizeMm: { width: number; height: number }
+  fields: Record<keyof EventDetails, "required" | "optional" | "unused">
+  options: readonly TemplateOptionSpec[]
+  contrastPairs: readonly CardContrastPair[]
+}
+
+export type TemplateRendererProps = {
+  content: InvitationViewModel
+  theme: CardStyle
+  photo?: { url: string; settings: BackgroundSettings }
+  options: TemplateOptions
+  size: TemplateDefinition["size"]
+  exportMode?: boolean
+  rootRef?: import("react").Ref<HTMLDivElement>
+}
+
+export type InvitationViewModel = {
+  graduateName: string
+  schoolName: string
+  venue: string
+  contact: string
+  eventDate: string
+  recipientName: string
+  placeholders: {
+    graduateName: boolean
+    recipientName: boolean
+    eventDate: boolean
+  }
 }
 
 export type BackgroundAsset = {
@@ -82,11 +131,15 @@ export type GenerationFailure = {
   recipientId: string
   recipientName: string
   message: string
+  cause: unknown
 }
 
 export type FormErrors = {
   graduateName?: string
+  schoolName?: string
+  venue?: string
   eventDate?: string
   contact?: string
+  recipientList?: string
   recipients: Record<string, string>
 }

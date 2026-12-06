@@ -5,7 +5,9 @@
 import { useRef, useState } from "react"
 import { ImagePlus, LoaderCircle, RotateCcw, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { DEFAULT_BACKGROUND_SETTINGS } from "../config/background-settings"
 import type { BackgroundAsset, BackgroundSettings } from "../domain/types"
+import { RangeField } from "./form-fields"
 
 type BackgroundControlsProps = {
   asset: BackgroundAsset | null
@@ -13,6 +15,7 @@ type BackgroundControlsProps = {
   error: string | null
   isProcessing: boolean
   disabled: boolean
+  stepNumber: number
   onFile: (file: File) => void
   onRemove: () => void
   onSettingsChange: (settings: BackgroundSettings) => void
@@ -24,6 +27,7 @@ export function BackgroundControls({
   error,
   isProcessing,
   disabled,
+  stepNumber,
   onFile,
   onRemove,
   onSettingsChange,
@@ -40,10 +44,10 @@ export function BackgroundControls({
       <div className="maker-section-heading">
         <span className="maker-section-icon"><ImagePlus size={18} /></span>
         <div>
-          <p className="maker-eyebrow">ẢNH NỀN RIÊNG</p>
+          <p className="maker-eyebrow">BƯỚC {stepNumber} · ẢNH NỀN RIÊNG</p>
           <h2>Chọn ảnh cho tấm thiệp</h2>
         </div>
-        <span className="ml-auto rounded-full bg-[#F8EEE2] px-2.5 py-1 text-xs font-medium text-[#805D43]">Tùy chọn</span>
+        <span className="ml-auto rounded-full bg-[var(--maker-surface-cream)] px-2.5 py-1 text-xs font-medium text-[var(--maker-text-accent)]">Tùy chọn</span>
       </div>
 
       <input
@@ -60,13 +64,13 @@ export function BackgroundControls({
       />
 
       {asset ? (
-        <div className="flex items-center gap-3 rounded-2xl border border-[#EEDCC8] bg-[#FFFCF8] p-3">
-          <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#F5E8D9]">
+        <div className="flex items-center gap-3 rounded-2xl border border-[var(--maker-border-warm)] bg-[var(--maker-surface-soft)] p-3">
+          <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[var(--maker-surface-beige)]">
             <img src={asset.objectUrl} alt="Ảnh nền đã chọn" className="h-full w-full object-cover" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-[#493528]">{asset.originalFile.name}</p>
-            <p className="mt-1 text-xs text-[#8B705C]">
+            <p className="truncate text-sm font-semibold text-[var(--maker-ink)]">{asset.originalFile.name}</p>
+            <p className="mt-1 text-xs text-[var(--maker-text-muted-soft)]">
               {asset.width.toLocaleString("vi-VN")} × {asset.height.toLocaleString("vi-VN")} px
               {asset.renderBlob.type === "image/webp" && " · Đã tối ưu trong trình duyệt"}
             </p>
@@ -104,10 +108,10 @@ export function BackgroundControls({
           <span className="maker-upload-icon">
             {isProcessing ? <LoaderCircle size={22} className="animate-spin" /> : <ImagePlus size={22} />}
           </span>
-          <span className="font-semibold text-[#493528]">
+          <span className="font-semibold text-[var(--maker-ink)]">
             {isProcessing ? "Đang xử lý ảnh…" : "Tải ảnh lên hoặc kéo thả vào đây"}
           </span>
-          <span className="text-xs text-[#8B705C]">PNG, JPG hoặc WebP</span>
+          <span className="text-xs text-[var(--maker-text-muted-soft)]">PNG, JPG hoặc WebP</span>
         </button>
       )}
 
@@ -115,15 +119,15 @@ export function BackgroundControls({
       <p className="maker-help">Ảnh được xử lý ngay trên thiết bị của bạn, không tải lên máy chủ.</p>
 
       {asset && (
-        <div className="mt-5 space-y-4 border-t border-[#F0E4D8] pt-4">
+        <div className="mt-5 space-y-4 border-t border-[var(--maker-border-soft)] pt-4">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-semibold text-[#493528]">Điều chỉnh khung ảnh</p>
+            <p className="text-sm font-semibold text-[var(--maker-ink)]">Điều chỉnh khung ảnh</p>
             <Button
               type="button"
               variant="ghost"
               size="sm"
               className="maker-quiet-button"
-              onClick={() => onSettingsChange({ positionX: 50, positionY: 45, zoom: 1, blur: 0, edgeFade: 30 })}
+              onClick={() => onSettingsChange({ ...DEFAULT_BACKGROUND_SETTINGS })}
               disabled={disabled}
             >
               <RotateCcw size={14} /> Đặt lại
@@ -159,55 +163,15 @@ export function BackgroundControls({
           />
           <RangeField
             label="Làm mờ ảnh nền"
-            value={settings.blur ?? 0}
+            value={settings.blur}
             min={0}
             max={20}
             suffix=""
             disabled={disabled}
             onChange={(value) => onSettingsChange({ ...settings, blur: value })}
           />
-          <RangeField
-            label="Làm mờ viền ảnh"
-            value={settings.edgeFade ?? 30}
-            min={0}
-            max={100}
-            suffix="%"
-            disabled={disabled}
-            onChange={(value) => onSettingsChange({ ...settings, edgeFade: value })}
-          />
         </div>
       )}
     </section>
-  )
-}
-
-type RangeFieldProps = {
-  label: string
-  value: number
-  min: number
-  max: number
-  step?: number
-  suffix: string
-  disabled: boolean
-  onChange: (value: number) => void
-}
-
-function RangeField({ label, value, min, max, step = 1, suffix, disabled, onChange }: RangeFieldProps) {
-  return (
-    <label className="grid grid-cols-[100px_minmax(0,1fr)_44px] items-center gap-3 text-xs text-[#765E4C]">
-      <span>{label}</span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        disabled={disabled}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className="h-2 w-full cursor-pointer accent-[#BD8152] disabled:cursor-not-allowed"
-        aria-label={label}
-      />
-      <span className="text-right font-medium tabular-nums">{value}{suffix}</span>
-    </label>
   )
 }

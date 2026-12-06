@@ -1,14 +1,15 @@
 import { Eye, Plus, Trash2, UsersRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import type { Recipient } from "../domain/types"
-import { MAX_RECIPIENTS } from "../domain/validation"
+import { FIELD_LIMITS, MAX_RECIPIENTS } from "../config/limits"
+import type { FormErrors, Recipient } from "../domain/types"
 
 type RecipientListEditorProps = {
   recipients: Recipient[]
   selectedRecipientId: string
-  errors: Record<string, string>
+  errors: Pick<FormErrors, "recipientList" | "recipients">
   disabled: boolean
+  stepNumber: number
   onAdd: () => void
   onChange: (id: string, name: string) => void
   onRemove: (id: string) => void
@@ -20,6 +21,7 @@ export function RecipientListEditor({
   selectedRecipientId,
   errors,
   disabled,
+  stepNumber,
   onAdd,
   onChange,
   onRemove,
@@ -30,27 +32,27 @@ export function RecipientListEditor({
       <div className="maker-section-heading">
         <span className="maker-section-icon"><UsersRound size={18} /></span>
         <div>
-          <p className="maker-eyebrow">BƯỚC 2 · CÁ NHÂN HÓA</p>
+          <p className="maker-eyebrow">BƯỚC {stepNumber} · CÁ NHÂN HÓA</p>
           <h2>Người nhận thiệp</h2>
         </div>
-        <span className="ml-auto rounded-full bg-[#F8EEE2] px-2.5 py-1 text-xs font-medium text-[#805D43]">
+        <span className="ml-auto rounded-full bg-[var(--maker-surface-cream)] px-2.5 py-1 text-xs font-medium text-[var(--maker-text-accent)]">
           {recipients.length}/{MAX_RECIPIENTS}
         </span>
       </div>
 
-      <p className="-mt-2 mb-1 text-sm leading-6 text-[#806A58]">
+      <p className="-mt-2 mb-1 text-sm leading-6 text-[var(--maker-text-muted)]">
         Mỗi người nhận sẽ có một tấm thiệp riêng. Tên trùng nhau vẫn được tải thành các tệp khác nhau.
       </p>
 
       <div className="space-y-3">
         {recipients.map((recipient, index) => {
           const selected = selectedRecipientId === recipient.id
-          const error = errors[recipient.id]
+          const error = errors.recipients[recipient.id]
 
           return (
-            <div key={recipient.id} className={`rounded-2xl border p-3 ${selected ? "border-[#D8B58D] bg-[#FFFCF8]" : "border-[#F0E4D8] bg-white"}`}>
+            <div key={recipient.id} className={`rounded-2xl border p-3 ${selected ? "border-[var(--maker-accent-pale)] bg-[var(--maker-surface-soft)]" : "border-[var(--maker-border-soft)] bg-[var(--maker-white)]"}`}>
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F8EEE2] text-xs font-semibold text-[#805D43]">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--maker-surface-cream)] text-xs font-semibold text-[var(--maker-text-accent)]">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <Input
@@ -59,7 +61,7 @@ export function RecipientListEditor({
                   onChange={(event) => onChange(recipient.id, event.target.value)}
                   placeholder="Nhập tên người nhận"
                   autoComplete="off"
-                  maxLength={120}
+                  maxLength={FIELD_LIMITS.recipientName}
                   disabled={disabled}
                   aria-label={`Tên người nhận ${index + 1}`}
                   aria-invalid={Boolean(error)}
@@ -97,7 +99,7 @@ export function RecipientListEditor({
         })}
       </div>
 
-      {errors.list && <p className="maker-error" role="alert">{errors.list}</p>}
+      {errors.recipientList && <p className="maker-error" role="alert">{errors.recipientList}</p>}
 
       <Button
         type="button"
