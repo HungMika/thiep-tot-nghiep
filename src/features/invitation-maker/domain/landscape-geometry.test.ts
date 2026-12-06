@@ -22,4 +22,21 @@ describe("landscapeGeometry", () => {
 
     expect(geometry.maxSafeSlantDeg).toBeCloseTo(2.5, 1)
   })
+
+  it("derives the perpendicular gradient used by the soft seam mask", () => {
+    const geometry = landscapeGeometry({ edgeSlantDeg: 10, edgePositionPercent: 47, width: 630, height: 420 })
+    const a = 100
+    const aRad = (a * Math.PI) / 180
+    const seamMidX = (geometry.edgeTopX + geometry.edgeBottomX) / 2
+
+    expect(geometry.gradientAngleDeg).toBe(a)
+    expect(geometry.gradientLength).toBeCloseTo(
+      Math.abs(630 * Math.sin(aRad)) + Math.abs(420 * Math.cos(aRad)),
+      6
+    )
+    expect(geometry.seamGradientPosition).toBeCloseTo(
+      seamMidX * Math.sin(aRad) + (420 / 2) * -Math.cos(aRad),
+      1
+    )
+  })
 })

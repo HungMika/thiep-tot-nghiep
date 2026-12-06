@@ -26,4 +26,11 @@ describe("curveGeometry", () => {
     expect(pathNumbers).toHaveLength(expectedNumbers.length)
     pathNumbers.forEach((value, index) => expect(value).toBeCloseTo(expectedNumbers[index]))
   })
+
+  it("extends the seam fade path beyond both card edges", () => {
+    const geometry = curveGeometry({ curveDepth: 75, width: 540, height: 540 })
+
+    expect(geometry.seamFadePath.startsWith("M 270 -64 L 270 0 C")).toBe(true)
+    expect(geometry.seamFadePath.endsWith("L 270 604")).toBe(true)
+  })
 })

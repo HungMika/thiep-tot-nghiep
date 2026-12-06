@@ -1,24 +1,23 @@
-"use client"
+"use client";
 
 /* eslint-disable @next/next/no-img-element -- The local background is captured directly by html-to-image. */
 
-import type { CSSProperties } from "react"
-import { MapPin, Phone } from "lucide-react"
-import { cardStyleToCssVars } from "../config/card-style"
-import { getCardFont } from "../config/card-fonts"
-import type { TemplateRendererProps } from "../domain/types"
-import { useMeasuredTextFit } from "../hooks/useMeasuredTextFit"
-import { TEMPLATE_DEFINITIONS } from "./definitions"
-import { readRangeOption } from "./options"
-import { WARM_GRADUATION_COPY } from "./copy"
+import type { CSSProperties } from "react";
+import { MapPin, Phone } from "lucide-react";
+import { cardStyleToCssVars } from "../config/card-style";
+import { getCardFont } from "../config/card-fonts";
+import type { TemplateRendererProps } from "../domain/types";
+import { useMeasuredTextFit } from "../hooks/useMeasuredTextFit";
+import { TEMPLATE_DEFINITIONS } from "./definitions";
+import { readRangeOption } from "./options";
+import { WARM_GRADUATION_COPY } from "./copy";
 
 type WarmRendererStyle = CSSProperties & {
-  "--card-shade-opacity": string
-  "--warm-photo-height": string
-  "--warm-photo-fade-anchor": string
-  "--warm-body-inset": string
-  "--warm-shade-bottom": string
-}
+  "--card-shade-opacity": string;
+  "--warm-photo-height": string;
+  "--warm-body-inset": string;
+  "--warm-shade-bottom": string;
+};
 
 export function WarmGraduationRenderer({
   content,
@@ -29,24 +28,33 @@ export function WarmGraduationRenderer({
   exportMode = false,
   rootRef,
 }: TemplateRendererProps) {
-  const { graduateName, recipientName, eventDate, schoolName, venue, contact } = content
+  const { graduateName, recipientName, eventDate, schoolName, venue, contact } =
+    content;
   const graduateFit = useMeasuredTextFit(graduateName, theme.titleFontId, {
     maxWidth: size.width * 0.84,
     maxFontSize: size.width * 0.077,
     minFontSize: size.width * 0.024,
     maxLines: 2,
-  })
+  });
   const recipientFit = useMeasuredTextFit(recipientName, theme.titleFontId, {
     maxWidth: size.width * 0.84,
     maxFontSize: size.width * 0.074,
     minFontSize: size.width * 0.024,
     maxLines: 2,
-  })
-  const settings = photo?.settings
-  const blur = Math.min(20, Math.max(0, settings?.blur ?? 0))
-  const seamSoftness = readRangeOption(TEMPLATE_DEFINITIONS["warm-graduation"], options, "seamSoftness")
-  const photoShade = readRangeOption(TEMPLATE_DEFINITIONS["warm-graduation"], options, "photoShade")
-  const fontClasses = `${getCardFont(theme.titleFontId).nextFont.variable} ${getCardFont(theme.bodyFontId).nextFont.variable}`
+  });
+  const settings = photo?.settings;
+  const blur = Math.min(20, Math.max(0, settings?.blur ?? 0));
+  const seamSoftness = readRangeOption(
+    TEMPLATE_DEFINITIONS["warm-graduation"],
+    options,
+    "seamSoftness",
+  );
+  const photoShade = readRangeOption(
+    TEMPLATE_DEFINITIONS["warm-graduation"],
+    options,
+    "photoShade",
+  );
+  const fontClasses = `${getCardFont(theme.titleFontId).nextFont.variable} ${getCardFont(theme.bodyFontId).nextFont.variable}`;
   const rootStyle: WarmRendererStyle = {
     ...(exportMode
       ? {
@@ -57,21 +65,35 @@ export function WarmGraduationRenderer({
           borderRadius: 0,
           boxShadow: "none",
         }
-      : { width: "100%", maxWidth: size.width, aspectRatio: `${size.width}/${size.height}` }),
+      : {
+          width: "100%",
+          maxWidth: size.width,
+          aspectRatio: `${size.width}/${size.height}`,
+        }),
     ...cardStyleToCssVars(theme),
     "--card-shade-opacity": String(photoShade / 100),
     "--warm-photo-height": "58%",
-    "--warm-photo-fade-anchor": "58%",
     "--warm-body-inset": "42%",
     "--warm-shade-bottom": "39%",
-  }
+  };
+
+  const bodyTop = size.height * 0.42;
+  const fadeLength = (seamSoftness / 100) * bodyTop * 0.5;
+  const cornerCover = size.width * 0.08;
+  const fadeStyle: CSSProperties = {
+    top: toCqw(bodyTop - fadeLength, size.width),
+    height: toCqw(fadeLength + cornerCover, size.width),
+    background: `linear-gradient(to bottom, transparent 0, var(--card-bg) ${toCqw(fadeLength, size.width)}, var(--card-bg) 100%)`,
+  };
 
   return (
     <article
       ref={rootRef}
       className={`invitation-artboard ${photo ? "invitation-artboard-with-photo" : ""} ${fontClasses}`}
       data-template="warm-graduation"
-      data-fit-ready={graduateFit.ready && recipientFit.ready ? "true" : "false"}
+      data-fit-ready={
+        graduateFit.ready && recipientFit.ready ? "true" : "false"
+      }
       data-title-font={theme.titleFontId}
       data-body-font={theme.bodyFontId}
       data-export={exportMode ? "true" : undefined}
@@ -93,10 +115,10 @@ export function WarmGraduationRenderer({
         <div className="invitation-artboard-default" aria-hidden="true" />
       )}
 
-      {photo && (
+      {photo && seamSoftness > 0 && (
         <div
           className="invitation-artboard-photo-fade"
-          style={{ height: `${(42 * seamSoftness) / 100}%` }}
+          style={fadeStyle}
           aria-hidden="true"
         />
       )}
@@ -108,45 +130,76 @@ export function WarmGraduationRenderer({
         <h2
           className="invitation-graduate"
           aria-label={graduateName}
-          style={{ fontSize: `${(graduateFit.fontSize / size.width) * 100}cqw` }}
+          style={{
+            fontSize: `${(graduateFit.fontSize / size.width) * 100}cqw`,
+          }}
         >
-          {graduateFit.lines.map((line, index) => <span className="block" key={`${index}-${line}`}>{line}</span>)}
+          {graduateFit.lines.map((line, index) => (
+            <span className="block" key={`${index}-${line}`}>
+              {line}
+            </span>
+          ))}
         </h2>
         {schoolName && <p className="invitation-school">{schoolName}</p>}
       </header>
 
       <div className="invitation-body">
         <span className="invitation-accent" aria-hidden="true" />
-        <p className="invitation-body-kicker">{WARM_GRADUATION_COPY.eventKicker}</p>
-        <p className="invitation-recipient-label">{WARM_GRADUATION_COPY.recipientLabel}</p>
+        <p className="invitation-body-kicker">
+          {WARM_GRADUATION_COPY.eventKicker}
+        </p>
+        <p className="invitation-recipient-label">
+          {WARM_GRADUATION_COPY.recipientLabel}
+        </p>
         <p
           className="invitation-recipient"
           aria-label={recipientName}
-          style={{ fontSize: `${(recipientFit.fontSize / size.width) * 100}cqw` }}
+          style={{
+            fontSize: `${(recipientFit.fontSize / size.width) * 100}cqw`,
+          }}
         >
-          {recipientFit.lines.map((line, index) => <span className="block" key={`${index}-${line}`}>{line}</span>)}
+          {recipientFit.lines.map((line, index) => (
+            <span className="block" key={`${index}-${line}`}>
+              {line}
+            </span>
+          ))}
         </p>
-        <p className="invitation-message">{WARM_GRADUATION_COPY.invitationMessage(graduateName)}</p>
+        <p className="invitation-message">
+          {WARM_GRADUATION_COPY.invitationMessage(graduateName)}
+        </p>
 
         <div className="invitation-date-block">
-          <span className="invitation-date-label">{WARM_GRADUATION_COPY.dateLabel}</span>
+          <span className="invitation-date-label">
+            {WARM_GRADUATION_COPY.dateLabel}
+          </span>
           <span className="invitation-date-value">{eventDate}</span>
         </div>
 
         {venue && (
           <div className="invitation-venue">
-            <MapPin size="1em" aria-hidden="true" className="invitation-venue-icon" />
+            <MapPin
+              size="1em"
+              aria-hidden="true"
+              className="invitation-venue-icon"
+            />
             <span className="invitation-venue-text">{venue}</span>
           </div>
         )}
         {contact && (
           <div className="invitation-contact">
-            <Phone size="1em" aria-hidden="true" className="invitation-contact-icon" />
+            <Phone
+              size="1em"
+              aria-hidden="true"
+              className="invitation-contact-icon"
+            />
             <span className="invitation-contact-text">{contact}</span>
           </div>
         )}
       </div>
     </article>
-  )
+  );
 }
 
+function toCqw(value: number, designWidth: number): string {
+  return `${(value / designWidth) * 100}cqw`;
+}

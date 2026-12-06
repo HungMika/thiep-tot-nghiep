@@ -16,6 +16,7 @@ export type CurveGeometry = {
   infoWidth: number
   photoPath: string
   seamPath: string
+  seamFadePath: string
   photoClipPath: string
 }
 
@@ -36,6 +37,7 @@ export function curveGeometry(input: CurveGeometryInput): CurveGeometry {
   const infoWidth = infoRight - infoLeft
   const photoPath = `M 0 0 H ${midpointX} C ${controlX} ${upperControlY} ${controlX} ${lowerControlY} ${midpointX} ${height} H 0 Z`
   const seamPath = `M ${midpointX} 0 C ${controlX} ${upperControlY} ${controlX} ${lowerControlY} ${midpointX} ${height}`
+  const seamFadePath = `M ${midpointX} -64 L ${midpointX} 0 C ${controlX} ${upperControlY} ${controlX} ${lowerControlY} ${midpointX} ${height} L ${midpointX} ${height + 64}`
   const photoClipPath = `M 0 0 H ${midpointX / width} C ${controlX / width} ${upperControlY / height} ${controlX / width} ${lowerControlY / height} ${midpointX / width} 1 H 0 Z`
 
   return {
@@ -50,6 +52,7 @@ export function curveGeometry(input: CurveGeometryInput): CurveGeometry {
     infoWidth,
     photoPath,
     seamPath,
+    seamFadePath,
     photoClipPath,
   }
 }

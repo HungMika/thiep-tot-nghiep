@@ -13,6 +13,9 @@ export type LandscapeGeometry = {
   maxSafeSlantDeg: number
   edgeTopX: number
   edgeBottomX: number
+  gradientAngleDeg: number
+  gradientLength: number
+  seamGradientPosition: number
   photoPolygon: readonly [{ x: number; y: number }, { x: number; y: number }, { x: number; y: number }, { x: number; y: number }]
   infoPolygon: readonly [{ x: number; y: number }, { x: number; y: number }, { x: number; y: number }, { x: number; y: number }]
 }
@@ -44,6 +47,13 @@ export function landscapeGeometry(input: LandscapeGeometryInput): LandscapeGeome
     { x: edgeBottomX, y: height },
   ]
 
+  const theta = (edgeSlantDeg * Math.PI) / 180
+  const gradientAngleDeg = 90 + edgeSlantDeg
+  const aRad = (gradientAngleDeg * Math.PI) / 180
+  const gradientLength = Math.abs(width * Math.sin(aRad)) + Math.abs(height * Math.cos(aRad))
+  const seamMidX = (edgeTopX + edgeBottomX) / 2
+  const seamGradientPosition = gradientLength / 2 + (seamMidX - width / 2) * Math.cos(theta)
+
   return {
     width,
     height,
@@ -52,6 +62,9 @@ export function landscapeGeometry(input: LandscapeGeometryInput): LandscapeGeome
     maxSafeSlantDeg: maxSafeSlant,
     edgeTopX,
     edgeBottomX,
+    gradientAngleDeg,
+    gradientLength,
+    seamGradientPosition,
     photoPolygon,
     infoPolygon,
   }
